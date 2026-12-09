@@ -1,61 +1,17 @@
-<!-- Databasprojekt – hela innehållet på https://elitrobban.se/databasprojekt/
-     Lägg in som ETT "Anpassad HTML"-block och ta bort de andra blocken på sidan.
-     Appen körs i Docker på Render: https://databaswebb.onrender.com/
-     Byter tjänsten adress: ändra den på TRE ställen nedan (två länkar/iframe och DB_ORIGIN). -->
+<!-- Databasprojekt – HELA innehållet på https://elitrobban.se/databasprojekt/
+     Ett enda "Anpassad HTML"-block: töm blocket helt (Ctrl+A, Delete) och klistra in det här.
+     Projektkorten och Docker-panelen finns på appens egen startsida, så de upprepas inte här.
+     Appen körs i Docker på Render: https://databaswebb.onrender.com/ (adressen står på tre ställen nedan). -->
 <style>
-  .dbp { --dbp-1:#1e2a4a; --dbp-2:#2d1f5e; --dbp-acc:#6366f1; --dbp-acc2:#818cf8; --dbp-txt:#e5e7ff; --dbp-dim:#a5b4fc;
-         max-width:1180px; margin:32px auto 48px; padding:0 8px;
-         font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; line-height:1.55; }
+  .dbp { max-width:1180px; margin:24px auto 48px; padding:0 8px; line-height:1.55;
+         font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
   .dbp *, .dbp *::before, .dbp *::after { box-sizing:border-box; }
-  .dbp a { color:inherit; }
-  .dbp-panel, .dbp-kort { color:var(--dbp-txt); }
-  .dbp-panel { position:relative; overflow:hidden; border-radius:22px; padding:34px 34px 30px;
-               background:linear-gradient(135deg,var(--dbp-1) 0%,var(--dbp-2) 55%,#1a2a4a 100%);
-               box-shadow:0 8px 40px rgba(99,102,241,.25),0 2px 8px rgba(0,0,0,.15); }
-  .dbp-panel::before { content:''; position:absolute; top:-30%; right:-8%; width:360px; height:360px; pointer-events:none;
-                       background:radial-gradient(circle,rgba(99,102,241,.35) 0%,transparent 70%); }
-  .dbp-eyebrow { font-size:.75rem; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:var(--dbp-acc2); margin:0 0 8px; }
-  .dbp h2 { font-size:clamp(1.7rem,3.6vw,2.5rem); line-height:1.15; margin:0 0 12px; color:#fff; font-weight:800; }
-  .dbp h3 { font-size:1.08rem; margin:0 0 6px; color:#fff; font-weight:700; }
-  .dbp p { margin:0 0 10px; }
-  .dbp-lead { max-width:720px; color:var(--dbp-dim); font-size:1.05rem; }
-  .dbp-chips { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 22px; padding:0; list-style:none; }
+  .dbp-intro { max-width:820px; margin:0 0 18px; }
+  .dbp-intro p { margin:0 0 10px; }
+  .dbp-chips { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; padding:0; list-style:none; }
   .dbp-chips li { font-size:.8rem; font-weight:700; padding:5px 12px; border-radius:999px;
-                  background:rgba(99,102,241,.18); border:1px solid rgba(129,140,248,.3); color:#c7d2fe; }
-  .dbp-chips li.dbp-docker { background:rgba(36,150,237,.18); border-color:rgba(36,150,237,.45); color:#bfe3ff; }
-  .dbp-knappar { display:flex; flex-wrap:wrap; gap:10px; }
-  .dbp-knapp { display:inline-block; text-decoration:none; font-weight:700; font-size:.95rem; padding:11px 20px; border-radius:12px;
-               background:var(--dbp-acc); color:#fff !important; border:1px solid var(--dbp-acc); transition:filter .15s,transform .15s; }
-  .dbp-knapp:hover { filter:brightness(1.12); transform:translateY(-1px); }
-  .dbp-knapp.dbp-sek { background:transparent; border-color:rgba(165,180,252,.45); color:var(--dbp-dim) !important; }
-
-  .dbp-rubrik { margin:40px 0 14px; }
-  .dbp .dbp-rubrik h2 { color:inherit; font-size:clamp(1.4rem,2.6vw,1.9rem); }
-  .dbp-grid { display:grid; gap:16px; grid-template-columns:repeat(3,1fr); }
-  .dbp-grid.dbp-tva { grid-template-columns:1fr 1fr; }
-  @media (max-width:860px) { .dbp-grid, .dbp-grid.dbp-tva { grid-template-columns:1fr; } .dbp-panel { padding:26px 22px; } }
-  .dbp-kort { border-radius:18px; padding:22px 22px 18px; background:linear-gradient(160deg,var(--dbp-1),var(--dbp-2));
-              box-shadow:0 6px 28px rgba(99,102,241,.18); }
-  .dbp-kort .dbp-ikon { font-size:1.8rem; line-height:1; margin-bottom:12px; display:block; }
-  .dbp-kort p { color:var(--dbp-dim); font-size:.93rem; }
-  .dbp-kort ul { margin:6px 0 0; padding-left:18px; color:var(--dbp-dim); font-size:.92rem; }
-  .dbp-kort li { margin:3px 0; }
-  .dbp-kort code, .dbp-flode code, .dbp-lead code { font-family:ui-monospace,Consolas,monospace; font-size:.85em; background:rgba(99,102,241,.2);
-                                    padding:1px 6px; border-radius:6px; color:#c7d2fe; }
-  .dbp-tagg { display:inline-block; font-size:.7rem; font-weight:800; letter-spacing:.8px; text-transform:uppercase;
-              color:var(--dbp-acc2); margin-bottom:6px; }
-
-  .dbp-flode { display:flex; flex-wrap:wrap; align-items:stretch; gap:10px; margin-top:6px; }
-  .dbp-steg { flex:1 1 160px; background:rgba(10,14,26,.75); border:1px solid rgba(129,140,248,.22); border-radius:12px;
-              padding:11px 13px; font-size:.88rem; color:var(--dbp-dim); }
-  .dbp-steg b { display:block; color:#fff; margin-bottom:2px; }
-  .dbp-pil { align-self:center; color:var(--dbp-dim); font-size:1.3rem; }
-  .dbp-container { flex:2 1 340px; position:relative; display:flex; flex-wrap:wrap; gap:10px; padding:14px 10px 10px;
-                   border:2px dashed rgba(36,150,237,.6); border-radius:14px; }
-  .dbp-container > span.dbp-etikett { position:absolute; top:-11px; left:12px; padding:0 8px; font-size:.74rem; font-weight:800;
-                                       color:#7cc4ff; background:#24204f; border-radius:6px; }
-
-  .dbp-app { margin-top:40px; scroll-margin-top:20px; }
+                  background:linear-gradient(135deg,#1e2a4a,#2d1f5e); color:#c7d2fe; }
+  .dbp-chips li.dbp-docker { background:linear-gradient(135deg,#0f3a5f,#1e2a4a); color:#bfe3ff; }
   .dbp-ram { border-radius:20px; overflow:hidden; background:#0f1424;
              box-shadow:0 8px 40px rgba(99,102,241,.25),0 2px 8px rgba(0,0,0,.15); }
   .dbp-ram iframe { display:block; width:100%; height:900px; border:0; transition:height .2s; }
@@ -65,109 +21,28 @@
 </style>
 
 <div class="dbp">
-
-  <!-- Introduktion -->
-  <section class="dbp-panel">
-    <p class="dbp-eyebrow">Mitt projekt · ITHS</p>
-    <h2>Två databaser, live i Docker</h2>
-    <p class="dbp-lead">Bilverkstaden och veterinärkliniken från kursen <em>Utveckling mot databaser</em>, ombyggda till en
-      webbapp. Allt du gör ändrar i en riktig MySQL-databas, och bryter du mot en regel stoppar databasen det och
-      visar varför.</p>
+  <div class="dbp-intro">
+    <p>Två projekt från kursen <em>Utveckling mot databaser</em> på ITHS, ombyggda till en webbapp: en
+      <strong>bilverkstad</strong> med verkstadstider och bokningar och en <strong>veterinärklinik</strong> med ägare,
+      djur och besök.</p>
+    <p>Allt nedan körs mot en riktig MySQL-databas i en Docker-container. Boka tider, kör SQL-frågorna och försök bryta
+      mot reglerna: databasen stoppar det och visar varför.</p>
     <ul class="dbp-chips">
       <li class="dbp-docker">🐳 Docker</li><li>🛢️ MySQL 9.5</li><li>☕ Java 27</li><li>🌱 Spring Boot</li>
       <li>JPA / Hibernate</li><li>JOIN · GROUP BY · transaktioner</li>
     </ul>
-    <div class="dbp-knappar">
-      <a class="dbp-knapp" href="#db-app">Testa appen ↓</a>
-      <a class="dbp-knapp dbp-sek" href="https://github.com/elitrobban89/databasWebb" target="_blank" rel="noopener">Källkod på GitHub</a>
-    </div>
-  </section>
-
-  <!-- Vad man kan göra -->
-  <div class="dbp-rubrik">
-    <h2>Pröva själv</h2>
-  </div>
-  <div class="dbp-grid">
-    <article class="dbp-kort">
-      <span class="dbp-ikon">📊</span>
-      <h3>SQL-frågor live</h3>
-      <p>Nio SQL-frågor från inlämningarna körs mot databasen när sidan laddas: JOIN, GROUP BY och LEFT JOIN. Boka en
-        tid och kör igen, så ändras resultatet.</p>
-    </article>
-    <article class="dbp-kort">
-      <span class="dbp-ikon">✋</span>
-      <h3>Bryt mot reglerna</h3>
-      <p>En negativ avgift, ett mejl som redan finns eller en tid som har bokningar som ska tas bort. Databasen stoppar
-        det och sidan visar regeln: <code>CHECK</code>, <code>UNIQUE</code> eller <code>FOREIGN KEY</code>.</p>
-    </article>
-    <article class="dbp-kort">
-      <span class="dbp-ikon">🔁</span>
-      <h3>Transaktioner</h3>
-      <p>Flytta ett djur till en ny ägare i en enda transaktion. Antingen sparas allt (<code>COMMIT</code>) eller
-        ingenting (<code>ROLLBACK</code>), och du kan välja att avbryta halvvägs för att se skillnaden.</p>
-    </article>
   </div>
 
-  <!-- De två projekten -->
-  <div class="dbp-rubrik">
-    <h2>Två inlämningsuppgifter</h2>
+  <div class="dbp-ram">
+    <iframe id="db-app" src="https://databaswebb.onrender.com/" title="Databaser – bilverkstad och veterinärklinik"
+            loading="lazy"></iframe>
   </div>
-  <div class="dbp-grid dbp-tva">
-    <article class="dbp-kort">
-      <span class="dbp-ikon">🔧</span>
-      <span class="dbp-tagg">Inlämningsuppgift 3</span>
-      <h3>Bilverkstaden</h3>
-      <ul>
-        <li>Veckoschema med verkstadstider, mekaniker och hur fulla tiderna är</li>
-        <li>Boka och avboka ägare. Fullbokade tider stoppas.</li>
-        <li>Lägg till ägare och verkstadstider</li>
-        <li>Bokningarna ligger i en kopplingstabell (<code>@ManyToMany</code>)</li>
-      </ul>
-    </article>
-    <article class="dbp-kort">
-      <span class="dbp-ikon">🐾</span>
-      <span class="dbp-tagg">Inlämningsuppgift 2</span>
-      <h3>Veterinärkliniken</h3>
-      <ul>
-        <li>Ägare, djur och besök i en normaliserad databas med egen artabell</li>
-        <li>Registrera besök, ägare och djur</li>
-        <li>Säker sökning med parametriserad SQL. Prova <code>' OR '1'='1</code>.</li>
-        <li>Transaktion med COMMIT eller ROLLBACK</li>
-      </ul>
-    </article>
-  </div>
-
-  <!-- Docker -->
-  <section class="dbp-panel" style="margin-top:40px">
-    <p class="dbp-eyebrow">🐳 Docker</p>
-    <h2 style="font-size:clamp(1.4rem,2.6vw,1.9rem)">Allt i en container</h2>
-    <p class="dbp-lead">Appen och MySQL körs i samma Docker-container, byggd på den officiella <code>mysql</code>-imagen,
-      samma som i kursen. Vid varje start bygger MySQL databaserna från projektens SQL-skript, så du kan pröva fritt.</p>
-    <div class="dbp-flode">
-      <div class="dbp-steg"><b>Din webbläsare</b>bokar, registrerar och kör frågor</div>
-      <span class="dbp-pil">→</span>
-      <div class="dbp-container">
-        <span class="dbp-etikett">Docker-container · mysql:9.5.0</span>
-        <div class="dbp-steg"><b>Spring Boot</b>Java 27 med JPA/Hibernate och JDBC</div>
-        <span class="dbp-pil">⇄</span>
-        <div class="dbp-steg"><b>MySQL</b><code>bilverkstad</code> och <code>vetclinic</code>, byggda från SQL-skripten</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Appen -->
-  <section class="dbp-app" id="db-app-sektion">
-    <div class="dbp-ram">
-      <iframe id="db-app" src="https://databaswebb.onrender.com/" title="Databaser – bilverkstad och veterinärklinik"
-              loading="lazy"></iframe>
-    </div>
-    <p class="dbp-not">Första besöket kan ta upp till en minut, för servern vaknar och databasen byggs från SQL-skripten.
-      Allt återställs när containern startar om.</p>
-    <p class="dbp-lankar">
-      <a href="https://databaswebb.onrender.com/" target="_blank" rel="noopener">Öppna appen i eget fönster ↗</a>
-      <a href="https://github.com/elitrobban89/databasWebb" target="_blank" rel="noopener">Källkod på GitHub ↗</a>
-    </p>
-  </section>
+  <p class="dbp-not">Första besöket kan ta upp till en minut, för servern vaknar och databasen byggs från SQL-skripten.
+    Allt återställs när containern startar om, så pröva fritt.</p>
+  <p class="dbp-lankar">
+    <a href="https://databaswebb.onrender.com/" target="_blank" rel="noopener">Öppna appen i eget fönster ↗</a>
+    <a href="https://github.com/elitrobban89/databasWebb" target="_blank" rel="noopener">Källkod på GitHub ↗</a>
+  </p>
 </div>
 
 <script>
@@ -180,13 +55,6 @@
       ram.style.height = Math.max(500, Math.min(8000, Number(e.data.hojd) || 0)) + 'px';
       // Ny sida i appen (t.ex. efter en bokning): visa appens överkant om den har skrollats ur bild
       if (e.data.ny && ram.getBoundingClientRect().top < 0) ram.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-    // "Testa appen": skrolla mjukt till appen
-    document.querySelectorAll('.dbp a[href="#db-app"]').forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        e.preventDefault();
-        document.getElementById('db-app-sektion').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
     });
   })();
 </script>
