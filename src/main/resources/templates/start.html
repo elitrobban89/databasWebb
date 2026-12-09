@@ -56,15 +56,20 @@
     <dl class="fakta">
       <div><dt>MySQL-version</dt><dd th:text="${info.mysqlVersion()}">9.5.0</dd></div>
       <div><dt>Image</dt><dd th:text="${info.image()}">mysql</dd></div>
-      <div><dt>Container</dt><dd th:text="${info.containerId()}">abc123</dd></div>
+      <div><dt>Container</dt><dd th:text="${info.containerId()}" th:title="${info.containerId()}">abc123</dd></div>
       <div><dt>Containern uppe</dt><dd th:text="${info.containerUppe()}">5 min</dd></div>
       <div><dt>Databasen byggd</dt><dd th:text="${info.databasenByggd() != null} ? ${#temporals.format(info.databasenByggd(), 'yyyy-MM-dd HH:mm:ss')} : '–'">–</dd></div>
       <div th:if="${info.commit()}"><dt>Commit</dt><dd th:text="${info.commit()}">abc1234</dd></div>
     </dl>
 
     <h3>Rader per tabell just nu</h3>
-    <div class="tabellantal">
-      <span th:each="t : ${info.tabeller()}"><span th:text="${t.databas()} + '.' + ${t.namn()}">tabell</span><b th:text="${t.rader()}">0</b></span>
+    <div class="tabellgrupper">
+      <div th:each="db : ${ {'bilverkstad', 'vetclinic'} }">
+        <h4><code th:text="${db}">bilverkstad</code></h4>
+        <div class="tabellantal">
+          <span th:each="t : ${info.tabellerI(db)}"><span th:text="${t.namn()}">tabell</span><b th:text="${t.rader()}">0</b></span>
+        </div>
+      </div>
     </div>
 
     <p class="liten">Containern bygger databaserna från SQL-skripten varje gång den startar

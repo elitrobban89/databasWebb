@@ -16,24 +16,39 @@
 
   <th:block th:replace="~{fragments :: meddelanden}"></th:block>
 
+  <details class="kort tips" open>
+    <summary>🧪 Testa reglerna: försök bryta mot databasen</summary>
+    <ul class="testa">
+      <li>Lägg till en ägare med mejlen <b>anna@exempel.se</b>, som redan finns → <code>UNIQUE</code></li>
+      <li>Skapa en tid med <b>0</b> platser → <code>CHECK (max_bilar &gt; 0)</code></li>
+      <li>Ta bort en tid som har bokningar → <code>FOREIGN KEY</code></li>
+      <li>Ta bort <b>Anna Svensson</b>, som äger en bil → <code>FOREIGN KEY</code></li>
+      <li>Boka en full tid → appen stoppar det (<code>max_bilar</code>)</li>
+    </ul>
+  </details>
+
   <div class="rutnat huvud">
     <main>
       <nav class="dagar" aria-label="Veckodag">
         <a th:each="d : ${dagar}" th:href="@{/bilverkstad(dag=${d.key})}" th:classappend="${d.key == dag} ? 'aktiv'">
-          <span th:text="${d.value}">Måndag</span><small th:text="${antalPerDag[d.key]}">0</small>
+          <span th:text="${d.value}">Måndag</span>
+          <small th:text="${antalPerDag[d.key]} + (${antalPerDag[d.key] == 1} ? ' tid' : ' tider')">0 tider</small>
         </a>
       </nav>
-
-      <p class="liten">
-        <code th:text="'findByVeckodag(&quot;' + ${dag} + '&quot;)'">findByVeckodag("MANDAG")</code>
-        kör JPQL: <code>SELECT t FROM Verkstadstid t WHERE t.veckodag = :veckodag ORDER BY t.starttid</code>
-      </p>
 
       <div class="rutnat tider" th:unless="${tider.isEmpty()}">
         <article class="kort tid" th:each="t : ${tider}" th:classappend="${t.fullbokad} ? 'full'">
           <div class="huvud">
             <span class="klocka" th:text="${t.starttid}">13:00</span>
-            <span class="etikett" th:text="'tid_id ' + ${t.id}">tid_id 1</span>
+            <span class="hoger">
+              <span class="etikett" th:text="'tid_id ' + ${t.id}">tid_id 1</span>
+              <form method="post" th:action="@{/bilverkstad/tid/ta-bort}"
+                    th:attr="data-bekrafta='Ta bort ' + ${t.rubrik} + '?'">
+                <input type="hidden" name="tidId" th:value="${t.id}">
+                <input type="hidden" name="dag" th:value="${dag}">
+                <button class="diskret liten" type="submit" title="Ta bort tiden" aria-label="Ta bort tiden">✕</button>
+              </form>
+            </span>
           </div>
           <div>
             <h3 th:text="${t.namn}">Däckbyte</h3>
@@ -58,8 +73,8 @@
           </ul>
           <p class="tomt" th:if="${t.agare.isEmpty()}">Inga bokningar än.</p>
 
-          <span class="fullbokad" th:if="${t.fullbokad}">Fullbokad</span>
-          <form class="inline" method="post" th:action="@{/bilverkstad/boka}" th:unless="${t.fullbokad}">
+          <span class="fullbokad atgard" th:if="${t.fullbokad}">Fullbokad</span>
+          <form class="inline atgard" method="post" th:action="@{/bilverkstad/boka}" th:unless="${t.fullbokad}">
             <input type="hidden" name="tidId" th:value="${t.id}">
             <input type="hidden" name="dag" th:value="${dag}">
             <select name="agareId" required aria-label="Ägare">
@@ -68,37 +83,41 @@
             </select>
             <button type="submit">Boka</button>
           </form>
-
-          <form method="post" th:action="@{/bilverkstad/tid/ta-bort}"
-                th:attr="data-bekrafta='Ta bort ' + ${t.rubrik} + '?'">
-            <input type="hidden" name="tidId" th:value="${t.id}">
-            <input type="hidden" name="dag" th:value="${dag}">
-            <button class="fara liten" type="submit">Ta bort tiden</button>
-          </form>
         </article>
       </div>
       <div class="kort" th:if="${tider.isEmpty()}">
-        <p class="tomt">Inga verkstadstider den här dagen. Lägg till en i formuläret till höger.</p>
+        <p class="tomt">Inga verkstadstider den här dagen. Lägg upp en med <b>Lägg upp en ny tid i schemat</b>.</p>
       </div>
+
+      <details class="kodtips">
+        <summary>Så hämtas tiderna</summary>
+        <p class="liten">
+          <code th:text="'findByVeckodag(&quot;' + ${dag} + '&quot;)'">findByVeckodag("MANDAG")</code>
+          kör JPQL: <code>SELECT t FROM Verkstadstid t WHERE t.veckodag = :veckodag ORDER BY t.starttid</code>
+        </p>
+      </details>
     </main>
 
     <aside class="sidopanel">
       <section class="kort">
-        <h2>🧪 Testa reglerna</h2>
-        <ul class="testa">
-          <li>Lägg till en ägare med mejlen <b>anna@exempel.se</b>, som redan finns → <code>UNIQUE</code></li>
-          <li>Skapa en tid med <b>0</b> platser → <code>CHECK (max_bilar &gt; 0)</code></li>
-          <li>Ta bort en tid som har bokningar → <code>FOREIGN KEY</code></li>
-          <li>Ta bort <b>Anna Svensson</b>, som äger en bil → <code>FOREIGN KEY</code></li>
-          <li>Boka en full tid → appen stoppar det (<code>max_bilar</code>)</li>
+        <h2>Ägare <span class="liten" th:text="'(' + ${agare.size()} + ')'"></span></h2>
+        <p class="liten">Kunderna som kan boka. Välj en ägare i en tid och tryck <b>Boka</b>.</p>
+        <ul class="bokade">
+          <li th:each="a : ${agare}">
+            <span><span th:text="${a.namn}">Anna</span><br><span class="liten" th:text="${a.mejl} ?: 'ingen mejl'"></span></span>
+            <form method="post" th:action="@{/bilverkstad/agare/ta-bort}"
+                  th:attr="data-bekrafta='Ta bort ' + ${a.namn} + '?'">
+              <input type="hidden" name="agareId" th:value="${a.id}">
+              <input type="hidden" name="dag" th:value="${dag}">
+              <button class="diskret liten" type="submit" title="Ta bort ägaren" aria-label="Ta bort ägaren">✕</button>
+            </form>
+          </li>
         </ul>
-      </section>
 
-      <section class="kort">
-        <h2>Ny ägare</h2>
+        <h3 class="delrubrik">Ny ägare</h3>
         <form class="stack" method="post" th:action="@{/bilverkstad/agare}">
           <input type="hidden" name="dag" th:value="${dag}">
-          <label>Namn <input type="text" name="namn" required></label>
+          <label>Kundens namn <input type="text" name="namn" required placeholder="t.ex. Lisa Ek"></label>
           <div class="rad">
             <label>Telefon <input type="tel" name="telefon"></label>
             <label>Mejl <input type="text" name="mejl" placeholder="namn@exempel.se"></label>
@@ -108,9 +127,10 @@
       </section>
 
       <section class="kort">
-        <h2>Ny verkstadstid</h2>
+        <h2>Lägg upp en ny tid i schemat</h2>
+        <p class="liten">För verkstaden: en ny lucka som ägarna sedan kan boka. Själva bokningen gör du i tiderna till vänster.</p>
         <form class="stack" method="post" th:action="@{/bilverkstad/tid}">
-          <label>Namn <input type="text" name="namn" required placeholder="t.ex. Däckbyte"></label>
+          <label>Tjänst <input type="text" name="namn" required placeholder="t.ex. Däckbyte"></label>
           <div class="rad">
             <label>Veckodag
               <select name="veckodag">
@@ -120,30 +140,15 @@
             <label>Starttid <input type="time" name="starttid" value="09:00" required></label>
           </div>
           <div class="rad">
-            <label>Max bilar <input type="number" name="maxBilar" value="3" required></label>
+            <label>Antal platser (bilar) <input type="number" name="maxBilar" value="3" required></label>
             <label>Mekaniker
               <select name="mekanikerId">
                 <option th:each="m : ${mekaniker}" th:value="${m.id}" th:text="${m.namn}">Johan</option>
               </select>
             </label>
           </div>
-          <button type="submit">Lägg till tid</button>
+          <button type="submit">Lägg upp tiden</button>
         </form>
-      </section>
-
-      <section class="kort">
-        <h2>Ägare <span class="liten" th:text="'(' + ${agare.size()} + ')'"></span></h2>
-        <ul class="bokade">
-          <li th:each="a : ${agare}">
-            <span><span th:text="${a.namn}">Anna</span><br><span class="liten" th:text="${a.mejl} ?: 'ingen mejl'"></span></span>
-            <form method="post" th:action="@{/bilverkstad/agare/ta-bort}"
-                  th:attr="data-bekrafta='Ta bort ' + ${a.namn} + '?'">
-              <input type="hidden" name="agareId" th:value="${a.id}">
-              <input type="hidden" name="dag" th:value="${dag}">
-              <button class="fara liten" type="submit">Ta bort</button>
-            </form>
-          </li>
-        </ul>
       </section>
     </aside>
   </div>

@@ -116,30 +116,55 @@ code { background: rgba(99, 102, 241, .16); padding: 1px 6px; border-radius: 6px
 .container-ram { border: 2px dashed rgba(36, 150, 237, .55); border-radius: 14px; padding: 10px; display: flex; gap: 10px; flex: 2 1 330px; position: relative; flex-wrap: wrap; }
 .container-ram .rubrik { position: absolute; top: -11px; left: 12px; background: var(--bg-2); padding: 0 8px; font-size: .75rem; font-weight: 700; color: #7cc4ff; }
 
-.fakta { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin: 10px 0 14px; }
-.fakta div { background: var(--kod-bg); border: 1px solid var(--kant); border-radius: 12px; padding: 9px 12px; }
+/* Fast tre kolumner: fem eller sex rutor blir jämna rader i stället för en ensam ruta sist */
+.fakta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0 14px; }
+.fakta div { background: var(--kod-bg); border: 1px solid var(--kant); border-radius: 12px; padding: 9px 12px; min-width: 0; }
 .fakta dt { font-size: .74rem; color: var(--svag); text-transform: uppercase; letter-spacing: .4px; }
-.fakta dd { margin: 2px 0 0; font-family: var(--mono); font-size: .9rem; word-break: break-all; }
+.fakta dd { margin: 2px 0 0; font-family: var(--mono); font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.tabellantal { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+/* Rader per tabell: en grupp per databas, bilverkstad (8 tabeller) i två kolumner, vetclinic (4) i en */
+.tabellgrupper { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+.tabellgrupper h4 { margin: 0 0 6px; font-size: .85rem; }
+.tabellantal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.tabellgrupper > div:first-child .tabellantal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tabellantal > span { display: flex; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: .82rem; background: rgba(15, 20, 36, .6); border-radius: 8px; padding: 5px 9px; }
 .tabellantal b { color: var(--accent-2); }
+.tabellgrupper + .liten { margin-top: 12px; }
 
-/* --- Veckodagsflikar --- */
-.dagar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+/* --- Testa reglerna (hopfällbar ruta överst) --- */
+.tips { padding: 12px 18px; margin-bottom: 16px; }
+.tips summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; align-items: center; gap: 8px; }
+.tips summary::-webkit-details-marker { display: none; }
+.tips summary::after { content: '▾'; margin-left: auto; color: var(--svag); transition: transform .2s; }
+.tips:not([open]) summary::after { transform: rotate(-90deg); }
+.tips .testa { margin-top: 10px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); column-gap: 28px; }
+
+.kodtips { margin-top: 14px; }
+.kodtips summary { cursor: pointer; color: var(--svag); font-size: .85rem; }
+.kodtips p { margin-top: 6px; }
+.delrubrik { margin: 16px 0 8px; padding-top: 14px; border-top: 1px solid var(--kant); }
+
+/* --- Veckodagsflikar: alla sju på en rad --- */
+.dagar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 16px; }
 .dagar a {
+  display: flex; flex-direction: column; align-items: center; line-height: 1.25; text-align: center;
   text-decoration: none; color: var(--dampad); background: rgba(30, 42, 74, .6); border: 1px solid var(--kant);
-  padding: 7px 13px; border-radius: 12px; font-weight: 600; font-size: .9rem;
+  padding: 7px 4px; border-radius: 12px; font-weight: 600; font-size: .9rem;
 }
-.dagar a small { color: var(--svag); font-weight: 500; margin-left: 4px; }
+.dagar a:hover { border-color: var(--accent-2); }
+.dagar a small { color: var(--svag); font-weight: 500; font-size: .74rem; }
 .dagar a.aktiv { background: var(--accent); color: #fff; border-color: var(--accent); }
 .dagar a.aktiv small { color: #e0e7ff; }
 
 /* --- Verkstadstid --- */
 .tid { display: flex; flex-direction: column; gap: 10px; }
 .tid .klocka { font-family: var(--mono); font-size: 1.5rem; font-weight: 700; color: #fff; }
-.tid .huvud { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.tid .huvud { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.tid .hoger { display: flex; align-items: center; gap: 6px; }
+.tid .hoger form { margin: 0; }
 .tid .mek { color: var(--dampad); font-size: .9rem; }
+/* Boka-raden längst ned, så att knapparna hamnar i samma höjd i alla kort på en rad */
+.tid .atgard { margin-top: auto; }
 .belaggning { display: flex; align-items: center; gap: 10px; font-size: .85rem; color: var(--dampad); }
 progress { flex: 1; height: 10px; border: 0; border-radius: 999px; overflow: hidden; background: rgba(15, 20, 36, .8); appearance: none; }
 progress::-webkit-progress-bar { background: rgba(15, 20, 36, .8); border-radius: 999px; }
@@ -231,6 +256,9 @@ td.tal, th.tal { text-align: right; font-variant-numeric: tabular-nums; }
   .docker-chip { margin-left: 0; }
   .kort { padding: 14px; }
   .rad { grid-template-columns: 1fr; }
+  .fakta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tabellgrupper { grid-template-columns: minmax(0, 1fr); }
+  .dagar { grid-template-columns: repeat(7, minmax(68px, 1fr)); overflow-x: auto; padding-bottom: 4px; }
   .flode .pil { transform: rotate(90deg); margin: 0 auto; }
   code { word-break: break-word; }
 }

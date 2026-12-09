@@ -24,6 +24,11 @@ public class SystemInfo {
     public record Info(String mysqlVersion, String mysqlUtgava, String containerId, String image,
                        boolean iDocker, String containerUppe, LocalDateTime databasenByggd,
                        List<Tabell> tabeller, String commit) {
+
+        /** Tabellerna i en databas, för panelens två grupper. */
+        public List<Tabell> tabellerI(String databas) {
+            return tabeller.stream().filter(t -> t.databas().equals(databas)).toList();
+        }
     }
 
     /** Tabellerna i panelen, i den ordning de visas. */

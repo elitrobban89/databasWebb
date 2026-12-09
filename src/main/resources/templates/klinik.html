@@ -17,6 +17,16 @@
 
   <th:block th:replace="~{fragments :: meddelanden}"></th:block>
 
+  <details class="kort tips" open>
+    <summary>🧪 Testa reglerna: försök bryta mot databasen</summary>
+    <ul class="testa">
+      <li>Registrera ett besök med avgiften <b>-200</b> → <code>CHECK (fee &gt;= 0)</code></li>
+      <li>Lägg till en ägare med telefon <b>070-111 11 11</b> → <code>UNIQUE</code></li>
+      <li>Kryssa i <b>Avbryt efter INSERT</b> när du flyttar ett djur → <code>ROLLBACK</code></li>
+      <li>En diagnos på över 100 tecken → <code>VARCHAR(100)</code></li>
+    </ul>
+  </details>
+
   <div class="rutnat huvud">
     <main>
       <h2 th:text="'Ägare (' + ${agare.size()} + ' rader i owner)'">Ägare</h2>
@@ -56,16 +66,6 @@
 
     <aside class="sidopanel">
       <section class="kort">
-        <h2>🧪 Testa reglerna</h2>
-        <ul class="testa">
-          <li>Registrera ett besök med avgiften <b>-200</b> → <code>CHECK (fee &gt;= 0)</code></li>
-          <li>Lägg till en ägare med telefon <b>070-111 11 11</b> → <code>UNIQUE</code></li>
-          <li>Kryssa i <b>Avbryt efter INSERT</b> när du flyttar ett djur → <code>ROLLBACK</code></li>
-          <li>En diagnos på över 100 tecken → <code>VARCHAR(100)</code></li>
-        </ul>
-      </section>
-
-      <section class="kort">
         <h2>Nytt besök</h2>
         <form class="stack" method="post" th:action="@{/klinik/besok}">
           <label>Djur
@@ -79,6 +79,37 @@
           </div>
           <label>Diagnos <input type="text" name="diagnos" required placeholder="t.ex. Vaccination"></label>
           <button type="submit">Spara besök</button>
+        </form>
+      </section>
+
+      <section class="kort">
+        <h2>Nytt djur</h2>
+        <form class="stack" method="post" th:action="@{/klinik/djur}">
+          <label>Djurets namn <input type="text" name="namn" required></label>
+          <div class="rad">
+            <label>Art
+              <select name="speciesId">
+                <option th:each="s : ${arter}" th:value="${s.id}" th:text="${s.name}">Hund</option>
+              </select>
+            </label>
+            <label>Ägare
+              <select name="ownerId">
+                <option th:each="o : ${agare}" th:value="${o.id}" th:text="${o.name}">Anna</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit">Registrera djur</button>
+        </form>
+      </section>
+
+      <section class="kort">
+        <h2>Ny ägare</h2>
+        <form class="stack" method="post" th:action="@{/klinik/agare}">
+          <div class="rad">
+            <label>Ägarens namn <input type="text" name="namn" required></label>
+            <label>Telefon <input type="tel" name="telefon" required></label>
+          </div>
+          <button type="submit">Lägg till ägare</button>
         </form>
       </section>
 
@@ -98,37 +129,6 @@
           </div>
           <label class="kryss"><input type="checkbox" name="avbryt" value="true"> Avbryt efter INSERT (visa ROLLBACK)</label>
           <button type="submit">Kör transaktionen</button>
-        </form>
-      </section>
-
-      <section class="kort">
-        <h2>Ny ägare</h2>
-        <form class="stack" method="post" th:action="@{/klinik/agare}">
-          <div class="rad">
-            <label>Namn <input type="text" name="namn" required></label>
-            <label>Telefon <input type="tel" name="telefon" required></label>
-          </div>
-          <button type="submit">Lägg till ägare</button>
-        </form>
-      </section>
-
-      <section class="kort">
-        <h2>Nytt djur</h2>
-        <form class="stack" method="post" th:action="@{/klinik/djur}">
-          <label>Namn <input type="text" name="namn" required></label>
-          <div class="rad">
-            <label>Art
-              <select name="speciesId">
-                <option th:each="s : ${arter}" th:value="${s.id}" th:text="${s.name}">Hund</option>
-              </select>
-            </label>
-            <label>Ägare
-              <select name="ownerId">
-                <option th:each="o : ${agare}" th:value="${o.id}" th:text="${o.name}">Anna</option>
-              </select>
-            </label>
-          </div>
-          <button type="submit">Registrera djur</button>
         </form>
       </section>
     </aside>
