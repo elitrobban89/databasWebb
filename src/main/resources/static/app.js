@@ -11,6 +11,47 @@
     if (e.target.hasAttribute('data-skicka')) e.target.form.submit();
   });
 
+  // Inglidning: varje ruta får sitt nummer, så att de kommer en i taget (högst ~0,5 s fördröjning)
+  document.querySelectorAll('.kort').forEach(function (k, i) { k.style.setProperty('--i', Math.min(i, 9)); });
+
+  var lugn = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finPekare = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // Gul ljuskägla och kantglöd: rutan under musen får musens position i --mx/--my.
+  // requestAnimationFrame håller det till högst en uppdatering per bildruta.
+  if (finPekare) {
+    var senaste = null, planerad = false;
+    document.addEventListener('pointermove', function (e) {
+      senaste = e;
+      if (planerad) return;
+      planerad = true;
+      requestAnimationFrame(function () {
+        planerad = false;
+        var ev = senaste;
+        var kort = ev.target.closest && ev.target.closest('.kort');
+        if (!kort) return;
+        var r = kort.getBoundingClientRect();
+        kort.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
+        kort.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+
+        // Projektkorten lutar lite mot musen
+        if (!lugn && kort.classList.contains('projekt')) {
+          var x = (ev.clientX - r.left) / r.width - 0.5;
+          var y = (ev.clientY - r.top) / r.height - 0.5;
+          kort.style.setProperty('--ry', (x * 8).toFixed(2) + 'deg');
+          kort.style.setProperty('--rx', (-y * 8).toFixed(2) + 'deg');
+        }
+      });
+    }, { passive: true });
+
+    document.querySelectorAll('.projekt').forEach(function (k) {
+      k.addEventListener('pointerleave', function () {
+        k.style.setProperty('--rx', '0deg');
+        k.style.setProperty('--ry', '0deg');
+      });
+    });
+  }
+
   // I en iframe på elitrobban.se: berätta sidans höjd, så att ramen växer med innehållet.
   if (window.parent !== window) {
     var senast = 0;

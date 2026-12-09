@@ -262,3 +262,183 @@ td.tal, th.tal { text-align: right; font-variant-numeric: tabular-nums; }
   .flode .pil { transform: rotate(90deg); margin: 0 auto; }
   code { word-break: break-word; }
 }
+
+/* =====================================================================
+   Glas och gul glöd
+   Glasrutor (backdrop-filter) ovanpå svävande färgfält. En gul ljuskägla och kantglöd följer
+   muspekaren (--mx/--my sätts i app.js), projektkorten lutar i 3D och rutorna glider in.
+   ===================================================================== */
+:root {
+  --glod: 251, 191, 36;                 /* gul glöd, rgb för att kunna variera opaciteten */
+  --glas: rgba(255, 255, 255, .055);
+  --glas-kant: rgba(255, 255, 255, .13);
+  --glas-djup: rgba(8, 11, 26, .5);     /* insidor: tabeller, fält, rader */
+}
+
+body { background: #090c1a; position: relative; isolation: isolate; overflow-x: hidden; }
+
+/* Färgfälten bakom glaset: mjuka gradienter som långsamt driver runt (bara transform, billigt) */
+body::before {
+  content: ''; position: fixed; inset: -15%; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(38% 32% at 18% 22%, rgba(99, 102, 241, .55), transparent 70%),
+    radial-gradient(30% 28% at 82% 18%, rgba(168, 85, 247, .42), transparent 70%),
+    radial-gradient(34% 30% at 70% 78%, rgba(var(--glod), .20), transparent 70%),
+    radial-gradient(32% 30% at 22% 82%, rgba(34, 211, 238, .22), transparent 70%),
+    radial-gradient(26% 24% at 50% 50%, rgba(236, 72, 153, .16), transparent 70%);
+  animation: aurora 28s ease-in-out infinite alternate;
+}
+/* Tunt rutnät som tonar ut mot kanterna */
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 30%, transparent 85%);
+          mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 30%, transparent 85%);
+}
+@keyframes aurora {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50%  { transform: translate3d(4%, -3%, 0) rotate(8deg) scale(1.08); }
+  100% { transform: translate3d(-4%, 3%, 0) rotate(-6deg) scale(1.02); }
+}
+
+/* --- Glasrutor --- */
+.kort {
+  position: relative;
+  background:
+    radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), rgba(var(--glod), .13), transparent 45%),
+    linear-gradient(135deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .025));
+  border: 1px solid var(--glas-kant);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+          backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .14);
+  transition: box-shadow .3s, border-color .3s, transform .3s;
+}
+/* Gul kantglöd som följer musen: en gradient som bara syns i 1 px-kanten (mask) */
+.kort::before {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px),
+              rgba(var(--glod), .95), rgba(var(--glod), .25) 40%, transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0; transition: opacity .35s;
+}
+.kort:hover::before { opacity: 1; }
+.kort:hover { border-color: rgba(var(--glod), .28); box-shadow: 0 14px 50px rgba(0, 0, 0, .4), 0 0 40px rgba(var(--glod), .16), inset 0 1px 0 rgba(255, 255, 255, .16); }
+
+/* Rutorna glider in när sidan laddas (--i sätts i app.js för en liten fördröjning per ruta) */
+.kort { animation: glidIn .55s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 55ms); }
+@keyframes glidIn { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+
+/* --- Rubriker --- */
+h1 {
+  background-image: linear-gradient(92deg, #fff 0%, #e0e7ff 25%, #c4b5fd 45%, rgb(var(--glod)) 65%, #c4b5fd 82%, #fff 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 18px rgba(var(--glod), .18));
+  width: fit-content; background-size: 200% auto; animation: skimmer 7s ease-in-out infinite alternate;
+}
+.hjalte h1 { font-size: 2.4rem; letter-spacing: -.5px; }
+
+/* --- Sidhuvud --- */
+.topp { border-bottom-color: var(--glas-kant); }
+.logga { text-shadow: 0 0 18px rgba(var(--glod), .35); }
+.meny a:hover { background: rgba(255, 255, 255, .07); }
+.meny a.aktiv {
+  background: linear-gradient(135deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .04));
+  border-color: rgba(var(--glod), .45); box-shadow: 0 0 18px rgba(var(--glod), .25), inset 0 1px 0 rgba(255, 255, 255, .18);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.docker-chip { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.docker-chip .prick { animation: puls 2s ease-in-out infinite; }
+@keyframes puls { 50% { box-shadow: 0 0 2px var(--ok), 0 0 14px 3px rgba(52, 211, 153, .55); } }
+
+.undermeny { border-bottom-color: var(--glas-kant); }
+.undermeny a:hover { color: var(--text); }
+.undermeny a.aktiv { border-bottom-color: rgb(var(--glod)); text-shadow: 0 0 14px rgba(var(--glod), .5); }
+
+/* --- Projektkorten lutar mot musen (--rx/--ry sätts i app.js) --- */
+.projekt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0));
+  transition: transform .25s ease-out, box-shadow .3s, border-color .3s;
+  will-change: transform;
+}
+.projekt:hover { --ty: -4px; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, .45), 0 0 44px rgba(var(--glod), .18); }
+.projekt .ikon { filter: drop-shadow(0 0 14px rgba(var(--glod), .55)); transition: transform .3s; display: inline-block; width: fit-content; }
+.projekt:hover .ikon { transform: scale(1.12) rotate(-8deg); }
+.projekt .ga { color: rgb(var(--glod)); transition: letter-spacing .25s; }
+.projekt:hover .ga { letter-spacing: .4px; text-shadow: 0 0 12px rgba(var(--glod), .6); }
+
+/* --- Insidor: mörkare glas --- */
+.flode .steg, .fakta div, .tabellantal > span, .bokade li, .djur, pre.sql {
+  background: var(--glas-djup); border-color: rgba(255, 255, 255, .08);
+}
+.container-ram { border-color: rgba(var(--glod), .45); box-shadow: 0 0 24px rgba(var(--glod), .08) inset; }
+.container-ram .rubrik { background: #1a1d33; border: 1px solid rgba(var(--glod), .4); border-radius: 999px; color: rgb(var(--glod)); }
+.tabellantal b { color: rgb(var(--glod)); }
+.tabellram { border-color: rgba(255, 255, 255, .1); background: var(--glas-djup); }
+th { background: rgba(255, 255, 255, .06); }
+tbody tr { transition: background .2s; }
+tbody tr:hover { background: rgba(var(--glod), .06); }
+
+/* --- Veckodagar --- */
+.dagar a { background: rgba(255, 255, 255, .05); border-color: var(--glas-kant); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: border-color .2s, transform .2s, box-shadow .2s; }
+.dagar a:hover { border-color: rgba(var(--glod), .6); transform: translateY(-2px); }
+.dagar a.aktiv {
+  background: linear-gradient(135deg, var(--accent), #8b5cf6); border-color: rgba(var(--glod), .8);
+  box-shadow: 0 0 0 1px rgba(var(--glod), .35), 0 6px 22px rgba(var(--glod), .28);
+}
+
+/* --- Verkstadstider --- */
+.tid .klocka { text-shadow: 0 0 20px rgba(var(--glod), .45); }
+progress { background: rgba(0, 0, 0, .35); }
+progress::-webkit-progress-bar { background: rgba(0, 0, 0, .35); }
+progress::-webkit-progress-value { background: linear-gradient(90deg, var(--accent), #a78bfa, rgb(var(--glod))); box-shadow: 0 0 12px rgba(var(--glod), .6); }
+progress::-moz-progress-bar { background: linear-gradient(90deg, var(--accent), #a78bfa, rgb(var(--glod))); }
+.full { border-color: rgba(248, 113, 113, .35); }
+.fullbokad { text-shadow: 0 0 12px rgba(var(--glod), .6); }
+
+/* --- Formulär --- */
+input[type=text], input[type=tel], input[type=email], input[type=number], input[type=date], input[type=time], input[type=search], select {
+  background: var(--glas-djup); border-color: rgba(255, 255, 255, .12); transition: border-color .2s, box-shadow .2s;
+}
+input:focus, select:focus { outline: none; border-color: rgba(var(--glod), .8); box-shadow: 0 0 0 3px rgba(var(--glod), .18), 0 0 18px rgba(var(--glod), .2); }
+
+/* Knappar: violett gradient, gul glöd och ett glansdrag vid hover */
+button { position: relative; overflow: hidden; }
+button:not(.diskret):not(.fara) {
+  background: linear-gradient(135deg, var(--accent), #8b5cf6); border-color: rgba(255, 255, 255, .18);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, .35), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+button:not(.diskret):not(.fara):hover {
+  filter: none; border-color: rgba(var(--glod), .9);
+  box-shadow: 0 6px 26px rgba(var(--glod), .45), 0 0 0 1px rgba(var(--glod), .5), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+button::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .35), transparent);
+  transform: skewX(-20deg); transition: left .55s ease;
+}
+button:hover::after { left: 130%; }
+button.diskret { background: rgba(255, 255, 255, .04); }
+button.diskret:hover { border-color: rgba(var(--glod), .6); color: rgb(var(--glod)); box-shadow: 0 0 14px rgba(var(--glod), .25); }
+button.fara:hover { box-shadow: 0 0 14px rgba(248, 113, 113, .35); }
+
+/* --- Meddelanden och tips --- */
+.meddelande { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: glidIn .4s ease backwards; }
+.meddelande.ok { box-shadow: 0 0 24px rgba(52, 211, 153, .15); }
+.meddelande.fel { box-shadow: 0 0 24px rgba(248, 113, 113, .18); }
+.tips summary::after { color: rgb(var(--glod)); }
+.testa li::marker { color: rgb(var(--glod)); }
+code { background: rgba(255, 255, 255, .08); }
+.etikett { background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .08); }
+.fot { border-top-color: var(--glas-kant); }
+
+@media (prefers-reduced-motion: reduce) {
+  body::before, .kort, .meddelande, .docker-chip .prick, h1 { animation: none; }
+  .projekt, .projekt:hover { transform: none; }
+  button::after { display: none; }
+}
+@keyframes skimmer { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
