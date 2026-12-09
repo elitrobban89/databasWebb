@@ -9,7 +9,7 @@ Två databasprojekt från kursen *Utveckling mot databaser* (ITHS) som en intera
 MySQL och appen körs i **en** Docker-container, byggd på den officiella `mysql`-imagen (samma som i kursen):
 
 ```
-┌──────────── Docker-container (mysql:9.5.0 + Java 27) ────────────┐
+┌──────────── Docker-container (mysql:9.7.4 + Java 27) ────────────┐
 │                                                                   │
 │  docker-entrypoint.sh ── kör /docker-entrypoint-initdb.d/         │
 │        │                   00-anvandare.sh   (rättigheter)        │
@@ -62,7 +62,7 @@ docker exec -it databaswebb mysql bilverkstad   # SQL-prompt mot databasen i con
 
 | | |
 |---|---|
-| Databas | MySQL 9.5 i Docker (officiella `mysql`-imagen) |
+| Databas | MySQL 9.7 LTS i Docker (officiella `mysql`-imagen) |
 | Språk | Java 27 |
 | Ramverk | Spring Boot 4.2 (Web MVC, Data JPA), Thymeleaf |
 | ORM | JPA med Hibernate (`EntityManager`, JPQL), JDBC för SQL-frågorna |

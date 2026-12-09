@@ -6,8 +6,8 @@
 #
 # Ingen volym: databasen byggs på nytt från SQL-skripten varje gång containern startar.
 
-# Samma mysql-image som i kursen (databaseprojects/docker-compose.yml)
-ARG MYSQL_TAG=9.5.0
+# MySQL 9.7 är LTS (långtidsstöd). Innovation-versionerna (9.5, 26.x) slutar få stöd efter ett par månader.
+ARG MYSQL_TAG=9.7.4
 
 # --- 1. Bygg jar-filen ---------------------------------------------------------------
 FROM eclipse-temurin:27-jdk AS build
