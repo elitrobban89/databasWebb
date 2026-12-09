@@ -11,6 +11,11 @@
     if (e.target.hasAttribute('data-skicka')) e.target.form.submit();
   });
 
+  // På mobilen är "Testa reglerna" hopfälld från början, så att schemat syns direkt
+  if (window.matchMedia('(max-width: 600px)').matches) {
+    document.querySelectorAll('details.tips[open]').forEach(function (d) { d.removeAttribute('open'); });
+  }
+
   // Inglidning: varje ruta får sitt nummer, så att de kommer en i taget (högst ~0,5 s fördröjning)
   document.querySelectorAll('.kort').forEach(function (k, i) { k.style.setProperty('--i', Math.min(i, 9)); });
 

@@ -462,7 +462,7 @@ code { background: rgba(255, 255, 255, .08); }
 }
 
 .bilar { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.bilar li, .agarbilar li {
+.bilar > li, .agarbilar > li {
   display: flex; align-items: center; gap: 9px; background: var(--glas-djup); border: 1px solid rgba(255, 255, 255, .06);
   border-radius: 10px; padding: 6px 6px 6px 8px; transition: border-color .2s, background .2s;
 }
@@ -474,7 +474,7 @@ code { background: rgba(255, 255, 255, .08); }
   font-weight: 800; font-size: .86rem; color: rgb(var(--glod)); white-space: nowrap; cursor: help;
   font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(var(--glod), .35);
 }
-.bilar li form, .agarbilar li form { margin: 0; }
+.bilar li form, .agarbilar > li > form { margin: 0; }
 
 .summa-rad {
   display: flex; justify-content: space-between; align-items: baseline; padding: 6px 4px 0;
@@ -487,7 +487,7 @@ code { background: rgba(255, 255, 255, .08); }
 .agarrad { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .92rem; }
 .agarrad form { margin: 0; }
 .agarbilar { list-style: none; margin: 6px 0 0; padding: 0 0 0 10px; display: grid; gap: 5px; border-left: 2px solid rgba(var(--glod), .25); }
-.agarbilar li { padding: 5px 5px 5px 7px; }
+.agarbilar > li { padding: 5px 5px 5px 7px; }
 .agarlista .tomt { margin: 4px 0 0 12px; }
 
 .lagg-till { margin-top: 10px; border-top: 1px solid var(--glas-kant); padding-top: 10px; }
@@ -509,3 +509,34 @@ select option { color: var(--text); background: #0f1424; }
 /* Boka-raden: listan krymper i stället för att trycka ut knappen ur kortet */
 .tid form.atgard { flex-wrap: nowrap; }
 .tid form.atgard select { flex: 1 1 0; min-width: 0; width: auto; }
+
+/* Servicehistorik under varje bil i sidopanelen */
+.agarbilar > li { flex-wrap: wrap; }
+.historik { flex-basis: 100%; margin: 2px 0 0 2px; font-size: .78rem; }
+.historik summary { cursor: pointer; color: var(--svag); list-style: none; }
+.historik summary::-webkit-details-marker { display: none; }
+.historik summary:hover, .historik[open] summary { color: rgb(var(--glod)); }
+.historik ul { list-style: none; margin: 6px 0 2px; padding: 0; display: grid; gap: 4px; }
+.historik li { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: baseline;
+  background: rgba(255, 255, 255, .03); border-radius: 7px; padding: 4px 6px; cursor: help; }
+.historik .datum { font-family: var(--mono); color: var(--svag); font-size: .74rem; }
+.historik .typ { display: grid; line-height: 1.2; }
+.historik .typ small { color: var(--svag); font-size: .72rem; }
+.historik b { color: rgb(var(--glod)); font-variant-numeric: tabular-nums; }
+
+/* Kliniken: sifferrad, ikon per art och summa per ägare */
+.statistik { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+.statistik > div {
+  display: grid; justify-items: center; padding: 12px 8px; border-radius: 14px; border: 1px solid var(--glas-kant);
+  background: linear-gradient(135deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02));
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.statistik b { font-size: 1.45rem; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
+.statistik span { font-size: .74rem; text-transform: uppercase; letter-spacing: .5px; color: var(--svag); }
+.statistik .intakt b { color: rgb(var(--glod)); text-shadow: 0 0 16px rgba(var(--glod), .45); }
+.djurikon { font-size: 1.25rem; filter: drop-shadow(0 0 8px rgba(var(--glod), .35)); }
+.agare-summa { margin: -4px 0 6px; font-size: .82rem; color: var(--dampad); }
+.djur .summa { color: rgb(var(--glod)); }
+@media (max-width: 600px) {
+  .statistik { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

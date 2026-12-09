@@ -144,6 +144,19 @@
                   <input type="hidden" name="dag" th:value="${dag}">
                   <button class="diskret liten" type="submit" title="Ta bort bilen" aria-label="Ta bort bilen">✕</button>
                 </form>
+                <details class="historik" th:unless="${b.servicebesok.isEmpty()}">
+                  <summary th:text="'🔧 ' + ${b.servicebesok.size()} + ' servicebesök · senast ' + ${b.servicebesok[0].datum}">🔧 2 servicebesök · senast 2025-06-18</summary>
+                  <ul>
+                    <li th:each="s : ${b.servicebesok}" th:title="${s.servicetyp.innehall}">
+                      <span class="datum" th:text="${s.datum}">2025-06-18</span>
+                      <span class="typ">
+                        <span th:text="${s.servicetyp.namn}">Underhållsservice</span>
+                        <small th:if="${s.matarstallning != null}" th:text="${#numbers.formatInteger(s.matarstallning, 1, 'WHITESPACE')} + ' mil'">7 400 mil</small>
+                      </span>
+                      <b th:text="${@prislista.kr(s.pris.intValue())}">8 500 kr</b>
+                    </li>
+                  </ul>
+                </details>
               </li>
             </ul>
             <p class="tomt liten" th:if="${a.bilar.isEmpty()}">Ingen bil registrerad.</p>

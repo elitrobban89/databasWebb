@@ -29,12 +29,22 @@
 
   <div class="rutnat huvud">
     <main>
+      <div class="statistik">
+        <div><b th:text="${agare.size()}">5</b><span>ägare</span></div>
+        <div><b th:text="${djur.size()}">6</b><span>djur</span></div>
+        <div><b th:text="${agare.isEmpty()} ? 0 : ${#aggregates.sum(agare.![antalBesok])}">6</b><span>besök</span></div>
+        <div class="intakt"><b th:text="${agare.isEmpty()} ? '0 kr' : ${#numbers.formatInteger(#aggregates.sum(agare.![totalFee]), 1, 'WHITESPACE')} + ' kr'">2 650 kr</b><span>intäkter</span></div>
+      </div>
+
       <h2 th:text="'Ägare (' + ${agare.size()} + ' rader i owner)'">Ägare</h2>
       <article class="kort agare-kort" th:each="o : ${agare}">
         <h3><span th:text="${o.name}">Anna Berg</span><small th:text="'owner_id ' + ${o.id} + ' · ' + ${o.phone}">070</small></h3>
+        <p class="agare-summa" th:unless="${o.antalBesok == 0}"
+           th:text="${o.pets.size()} + ' djur · ' + ${o.antalBesok} + ' besök · totalt ' + ${#numbers.formatInteger(o.totalFee, 1, 'WHITESPACE')} + ' kr'">2 djur · 3 besök · totalt 1 200 kr</p>
         <p class="tomt" th:if="${o.pets.isEmpty()}">Inga djur registrerade.</p>
         <div class="djur" th:each="p : ${o.pets}">
           <div class="namn">
+            <span class="djurikon" th:text="${p.species.ikon}" aria-hidden="true">🐕</span>
             <span th:text="${p.name}">Rex</span>
             <span class="etikett" th:text="${p.species.name}">Hund</span>
             <span class="summa" th:unless="${p.visits.isEmpty()}"

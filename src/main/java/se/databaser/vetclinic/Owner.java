@@ -2,6 +2,7 @@ package se.databaser.vetclinic;
 
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,4 +38,13 @@ public class Owner {
     public String getName() { return name; }
     public String getPhone() { return phone; }
     public List<Pet> getPets() { return pets; }
+
+    /** Summan av alla besök för ägarens djur. */
+    public BigDecimal getTotalFee() {
+        return pets.stream().map(Pet::getTotalFee).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public int getAntalBesok() {
+        return pets.stream().mapToInt(p -> p.getVisits().size()).sum();
+    }
 }

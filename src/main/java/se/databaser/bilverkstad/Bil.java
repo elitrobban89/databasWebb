@@ -2,7 +2,9 @@ package se.databaser.bilverkstad;
 
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -33,6 +35,11 @@ public class Bil {
             inverseJoinColumns = @JoinColumn(name = "tid_id"))
     private Set<Verkstadstid> tider = new HashSet<>();
 
+    /** Servicehistoriken, senaste först. Ingen cascade: en bil med historik stoppas av FOREIGN KEY. */
+    @OneToMany(mappedBy = "bil")
+    @OrderBy("datum DESC")
+    private List<Servicebesok> servicebesok = new ArrayList<>();
+
     protected Bil() {
     }
 
@@ -48,6 +55,7 @@ public class Bil {
     public Agare getAgare() { return agare; }
     public Integer getArsmodell() { return arsmodell; }
     public Set<Verkstadstid> getTider() { return tider; }
+    public List<Servicebesok> getServicebesok() { return servicebesok; }
 
     /** "KLR42V · Volvo V90 T4" */
     public String getBeskrivning() {
