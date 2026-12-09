@@ -9,6 +9,7 @@ import se.databaser.system.SqlFraga;
 import se.databaser.system.SqlKorning;
 import se.databaser.system.Utfor;
 
+import java.math.BigDecimal;
 import java.time.LocalTime;
 import java.util.List;
 
@@ -35,21 +36,37 @@ public class BilverkstadController {
         model.addAttribute("antalPerDag", verkstad.antalTiderPerDag());
         model.addAttribute("tider", verkstad.findByVeckodag(dag));
         model.addAttribute("agare", verkstad.allaAgare());
+        model.addAttribute("bilar", verkstad.allaBilar());
+        model.addAttribute("modeller", verkstad.allaModeller());
         model.addAttribute("mekaniker", verkstad.allaMekaniker());
         return "bilverkstad";
     }
 
     @PostMapping("/boka")
-    public String boka(@RequestParam int agareId, @RequestParam int tidId, @RequestParam String dag,
+    public String boka(@RequestParam String regnr, @RequestParam int tidId, @RequestParam String dag,
                        RedirectAttributes ra) {
-        Utfor.andring(ra, () -> verkstad.boka(agareId, tidId));
+        Utfor.andring(ra, () -> verkstad.boka(regnr, tidId));
         return tillbaka(ra, dag);
     }
 
     @PostMapping("/avboka")
-    public String avboka(@RequestParam int agareId, @RequestParam int tidId, @RequestParam String dag,
+    public String avboka(@RequestParam String regnr, @RequestParam int tidId, @RequestParam String dag,
                          RedirectAttributes ra) {
-        Utfor.andring(ra, () -> verkstad.avboka(agareId, tidId));
+        Utfor.andring(ra, () -> verkstad.avboka(regnr, tidId));
+        return tillbaka(ra, dag);
+    }
+
+    @PostMapping("/bil")
+    public String nyBil(@RequestParam String regnr, @RequestParam int modellId, @RequestParam int agareId,
+                        @RequestParam(required = false) Integer arsmodell, @RequestParam String dag,
+                        RedirectAttributes ra) {
+        Utfor.andring(ra, () -> verkstad.nyBil(regnr, modellId, agareId, arsmodell));
+        return tillbaka(ra, dag);
+    }
+
+    @PostMapping("/bil/ta-bort")
+    public String taBortBil(@RequestParam String regnr, @RequestParam String dag, RedirectAttributes ra) {
+        Utfor.andring(ra, () -> verkstad.taBortBil(regnr));
         return tillbaka(ra, dag);
     }
 
@@ -70,8 +87,9 @@ public class BilverkstadController {
     @PostMapping("/tid")
     public String nyTid(@RequestParam String namn, @RequestParam String veckodag,
                         @RequestParam @DateTimeFormat(pattern = "HH:mm") LocalTime starttid,
-                        @RequestParam int maxBilar, @RequestParam int mekanikerId, RedirectAttributes ra) {
-        Utfor.andring(ra, () -> verkstad.nyTid(namn, veckodag, starttid, maxBilar, mekanikerId));
+                        @RequestParam int maxBilar, @RequestParam BigDecimal pris, @RequestParam int mekanikerId,
+                        RedirectAttributes ra) {
+        Utfor.andring(ra, () -> verkstad.nyTid(namn, veckodag, starttid, maxBilar, pris, mekanikerId));
         return tillbaka(ra, veckodag);
     }
 
@@ -132,7 +150,19 @@ public class BilverkstadController {
                         FROM verkstadstid v
                         JOIN bokning b ON b.tid_id = v.tid_id
                         GROUP BY v.tid_id, v.namn, v.veckodag, v.starttid
-                        ORDER BY antal_bokningar DESC, v.tid_id;""")));
+                        ORDER BY antal_bokningar DESC, v.tid_id;"""),
+                fraga("6", "Vem har bokat vad? Bil, modell och ägare (JOIN över fem tabeller)",
+                        "Extra i webbversionen, där bokningen gäller en bil. Kopplingstabellen bokning leder via bil till bilmodell och ägare.",
+                        """
+                        SELECT v.namn AS tjanst, v.veckodag, v.starttid, bk.regnr,
+                               CONCAT(m.marke, ' ', m.modell, ' ', m.motorbeteckning) AS bilmodell,
+                               m.drivmedel, a.namn AS agare, v.pris AS grundpris
+                        FROM bokning bk
+                        JOIN verkstadstid v ON v.tid_id = bk.tid_id
+                        JOIN bil b ON b.regnr = bk.regnr
+                        JOIN bilmodell m ON m.modell_id = b.modell_id
+                        JOIN agare a ON a.agare_id = b.agare_id
+                        ORDER BY v.tid_id, a.namn;""")));
         return "bilverkstad-sql";
     }
 

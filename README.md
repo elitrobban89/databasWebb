@@ -35,10 +35,11 @@ docker exec -it databaswebb mysql bilverkstad   # SQL-prompt mot databasen i con
 
 ## Vad appen kan
 
-**🔧 Bilverkstaden** (`bilverkstad`): mekaniker, verkstadstider och ägare. Bokningarna ligger i kopplingstabellen `bokning` (`@ManyToMany` + `@JoinTable`).
+**🔧 Bilverkstaden** (`bilverkstad`): mekaniker, verkstadstider, ägare och bilar. Det är bilen som bokas: kopplingstabellen `bokning` har (`regnr`, `tid_id`) och sköts med `@ManyToMany` + `@JoinTable` från `Bil`. I inlämningen bokades ägaren; webbversionen ändrar det så att schemat kan visa bilmodell och regnummer, och `verkstadstid` har fått ett grundpris.
 - veckoschema per dag (`findByVeckodag` med JPQL) med beläggning bokade/`max_bilar`
-- boka och avboka, ny ägare, ny verkstadstid, ta bort tid eller ägare
-- de fem SQL-frågorna från inlämningen körs live: WHERE/ORDER BY, JOIN, GROUP BY, LEFT JOIN, antal bokningar per tid
+- boka in och avboka bilar, med pris per bil: grundpris × storlek × drivmedel (`Prislista`)
+- registrera bil, ny ägare, ny verkstadstid, ta bort tid, bil eller ägare
+- de fem SQL-frågorna från inlämningen körs live: WHERE/ORDER BY, JOIN, GROUP BY, LEFT JOIN, antal bokningar per tid, plus en sjätte: vem har bokat vad (JOIN över fem tabeller)
 
 **🐾 Veterinärkliniken** (`vetclinic`): ägare, djur, besök och arter (normaliserad, artabellen från Del D).
 - nytt besök, ny ägare, nytt djur, ta bort besök
@@ -50,11 +51,12 @@ docker exec -it databaswebb mysql bilverkstad   # SQL-prompt mot databasen i con
 
 | Försök | Regel |
 |---|---|
+| regnummer som redan finns | `PRIMARY KEY` (1062) |
 | mejl/telefon som redan finns | `UNIQUE` (1062) |
-| verkstadstid med 0 platser, besök med negativ avgift | `CHECK` (3819) |
-| ta bort en tid med bokningar, en ägare med bil | `FOREIGN KEY` (1451) |
+| verkstadstid med 0 platser eller negativt pris, besök med negativ avgift | `CHECK` (3819) |
+| ta bort en tid med bokningar, en ägare med bil, en bil med servicehistorik | `FOREIGN KEY` (1451) |
 | för lång text | `VARCHAR` (1406) |
-| boka en full tid | appen själv (`max_bilar`) |
+| boka en full tid, oljebyte på en elbil, elbilsservice på en bensinbil | appen själv |
 
 ## Teknik
 

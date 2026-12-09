@@ -6,8 +6,9 @@
   <header th:replace="~{fragments :: topp}"></header>
 
   <h1>🔧 Bilverkstaden</h1>
-  <p class="ingress">Mekaniker har verkstadstider, och ägare bokar sig på dem. Bokningarna är rader i kopplingstabellen
-    <code>bokning</code>, som JPA sköter med <code>@ManyToMany</code>.</p>
+  <p class="ingress">Mekaniker har verkstadstider, och ägarna bokar in sina bilar på dem. Varje bokning är en rad
+    (<code>regnr</code>, <code>tid_id</code>) i kopplingstabellen <code>bokning</code>, som JPA sköter med
+    <code>@ManyToMany</code>. Priset räknas fram från tidens grundpris, bilens storlek och drivmedel.</p>
 
   <nav class="undermeny">
     <a class="aktiv" th:href="@{/bilverkstad(dag=${dag})}">Schema och bokning</a>
@@ -19,11 +20,12 @@
   <details class="kort tips" open>
     <summary>🧪 Testa reglerna: försök bryta mot databasen</summary>
     <ul class="testa">
-      <li>Lägg till en ägare med mejlen <b>anna@exempel.se</b>, som redan finns → <code>UNIQUE</code></li>
-      <li>Skapa en tid med <b>0</b> platser → <code>CHECK (max_bilar &gt; 0)</code></li>
+      <li>Registrera en bil med regnumret <b>KLR42V</b>, som redan finns → <code>PRIMARY KEY</code></li>
+      <li>Lägg till en ägare med mejlen <b>anna@exempel.se</b> → <code>UNIQUE</code></li>
+      <li>Skapa en tid med <b>0</b> platser eller pris <b>-100</b> → <code>CHECK</code></li>
       <li>Ta bort en tid som har bokningar → <code>FOREIGN KEY</code></li>
-      <li>Ta bort <b>Anna Svensson</b>, som äger en bil → <code>FOREIGN KEY</code></li>
-      <li>Boka en full tid → appen stoppar det (<code>max_bilar</code>)</li>
+      <li>Ta bort Sofias V90 <b>KLR42V</b>, som har servicehistorik → <code>FOREIGN KEY</code></li>
+      <li>Boka oljebyte för elbilen <b>ELX60E</b> → appen stoppar det</li>
     </ul>
   </details>
 
@@ -52,7 +54,10 @@
           </div>
           <div>
             <h3 th:text="${t.namn}">Däckbyte</h3>
-            <div class="mek" th:text="'👨‍🔧 ' + ${t.mekaniker.namn}">Johan Berg</div>
+            <div class="mek">
+              <span th:text="'👨‍🔧 ' + ${t.mekaniker.namn}">Johan Berg</span>
+              <span class="grundpris" th:text="'från ' + ${@prislista.kr(t.pris.intValue())}">från 600 kr</span>
+            </div>
           </div>
           <div class="belaggning">
             <progress th:max="${t.maxBilar}" th:value="${t.antalBokade}"
@@ -60,26 +65,38 @@
             <span th:text="${t.antalBokade} + ' / ' + ${t.maxBilar}">3 / 6</span>
           </div>
 
-          <ul class="bokade" th:unless="${t.agare.isEmpty()}">
-            <li th:each="a : ${t.agareSorterade}">
-              <span th:text="${a.namn}">Anna</span>
+          <ul class="bilar" th:unless="${t.bilar.isEmpty()}">
+            <li th:each="b : ${t.bilarSorterade}">
+              <span class="skylt" th:text="${b.regnr}">KLR42V</span>
+              <span class="bilinfo">
+                <b th:text="${b.modell.namn}">Volvo V90 T4</b>
+                <small th:text="${b.agare.namn} + ' · ' + ${b.modell.drivmedelText}">Sofia Lindqvist · Bensin</small>
+              </span>
+              <span class="pris" th:text="${@prislista.kr(@prislista.pris(t, b))}"
+                    th:title="${@prislista.forklaring(t, b)}">1 850 kr</span>
               <form class="inline" method="post" th:action="@{/bilverkstad/avboka}">
-                <input type="hidden" name="agareId" th:value="${a.id}">
+                <input type="hidden" name="regnr" th:value="${b.regnr}">
                 <input type="hidden" name="tidId" th:value="${t.id}">
                 <input type="hidden" name="dag" th:value="${dag}">
-                <button class="diskret liten" type="submit">Avboka</button>
+                <button class="diskret liten" type="submit" title="Avboka" aria-label="Avboka">✕</button>
               </form>
             </li>
           </ul>
-          <p class="tomt" th:if="${t.agare.isEmpty()}">Inga bokningar än.</p>
+          <p class="tomt" th:if="${t.bilar.isEmpty()}">Inga bilar bokade än.</p>
+          <div class="summa-rad" th:unless="${t.bilar.isEmpty()}">
+            <span>Summa</span><b th:text="${@prislista.kr(@prislista.summa(t))}">4 350 kr</b>
+          </div>
 
           <span class="fullbokad atgard" th:if="${t.fullbokad}">Fullbokad</span>
           <form class="inline atgard" method="post" th:action="@{/bilverkstad/boka}" th:unless="${t.fullbokad}">
             <input type="hidden" name="tidId" th:value="${t.id}">
             <input type="hidden" name="dag" th:value="${dag}">
-            <select name="agareId" required aria-label="Ägare">
-              <option value="" disabled selected>Välj ägare …</option>
-              <option th:each="a : ${agare}" th:value="${a.id}" th:text="${a.namn}">Anna</option>
+            <select name="regnr" required aria-label="Bil">
+              <option value="" disabled selected>Välj bil …</option>
+              <optgroup th:each="a : ${agare}" th:unless="${a.bilar.isEmpty()}" th:label="${a.namn}">
+                <option th:each="b : ${a.bilar}" th:value="${b.regnr}"
+                        th:text="${b.regnr} + ' · ' + ${b.modell.modell} + ' ' + ${b.modell.motorbeteckning} + ' – ' + ${@prislista.kr(@prislista.pris(t, b))}">KLR42V · V90 T4 – 1 800 kr</option>
+              </optgroup>
             </select>
             <button type="submit">Boka</button>
           </form>
@@ -90,45 +107,88 @@
       </div>
 
       <details class="kodtips">
-        <summary>Så hämtas tiderna</summary>
+        <summary>Så hämtas tiderna och räknas priset</summary>
         <p class="liten">
           <code th:text="'findByVeckodag(&quot;' + ${dag} + '&quot;)'">findByVeckodag("MANDAG")</code>
           kör JPQL: <code>SELECT t FROM Verkstadstid t WHERE t.veckodag = :veckodag ORDER BY t.starttid</code>
         </p>
+        <p class="liten">Pris = grundpris × storlek (V90, S90, XC90, EX90 ×1,2 · V60, S60, XC60, EX60, V70 ×1,1)
+          × drivmedel (diesel ×1,05 · hybrid ×1,1 · laddhybrid ×1,2 · el ×0,9), avrundat till tiotal kronor.
+          Håll musen över ett pris för att se uträkningen.</p>
       </details>
     </main>
 
     <aside class="sidopanel">
       <section class="kort">
-        <h2>Ägare <span class="liten" th:text="'(' + ${agare.size()} + ')'"></span></h2>
-        <p class="liten">Kunderna som kan boka. Välj en ägare i en tid och tryck <b>Boka</b>.</p>
-        <ul class="bokade">
+        <h2>Ägare och bilar</h2>
+        <p class="liten">Bilarna som kan bokas. Välj en bil i en tid och tryck <b>Boka</b>.</p>
+        <ul class="agarlista">
           <li th:each="a : ${agare}">
-            <span><span th:text="${a.namn}">Anna</span><br><span class="liten" th:text="${a.mejl} ?: 'ingen mejl'"></span></span>
-            <form method="post" th:action="@{/bilverkstad/agare/ta-bort}"
-                  th:attr="data-bekrafta='Ta bort ' + ${a.namn} + '?'">
-              <input type="hidden" name="agareId" th:value="${a.id}">
-              <input type="hidden" name="dag" th:value="${dag}">
-              <button class="diskret liten" type="submit" title="Ta bort ägaren" aria-label="Ta bort ägaren">✕</button>
-            </form>
+            <div class="agarrad">
+              <span><b th:text="${a.namn}">Anna</b><br><span class="liten" th:text="${a.mejl} ?: 'ingen mejl'"></span></span>
+              <form method="post" th:action="@{/bilverkstad/agare/ta-bort}"
+                    th:attr="data-bekrafta='Ta bort ' + ${a.namn} + '?'">
+                <input type="hidden" name="agareId" th:value="${a.id}">
+                <input type="hidden" name="dag" th:value="${dag}">
+                <button class="diskret liten" type="submit" title="Ta bort ägaren" aria-label="Ta bort ägaren">✕</button>
+              </form>
+            </div>
+            <ul class="agarbilar" th:unless="${a.bilar.isEmpty()}">
+              <li th:each="b : ${a.bilar}">
+                <span class="skylt" th:text="${b.regnr}">ABC123</span>
+                <span class="bilinfo"><span th:text="${b.modell.namn}">Volvo V70 D4</span>
+                  <small th:text="${b.modell.drivmedelText} + (${b.arsmodell} != null ? ' · ' + ${b.arsmodell} : '')">Diesel · 2015</small></span>
+                <form method="post" th:action="@{/bilverkstad/bil/ta-bort}"
+                      th:attr="data-bekrafta='Ta bort ' + ${b.beskrivning} + '?'">
+                  <input type="hidden" name="regnr" th:value="${b.regnr}">
+                  <input type="hidden" name="dag" th:value="${dag}">
+                  <button class="diskret liten" type="submit" title="Ta bort bilen" aria-label="Ta bort bilen">✕</button>
+                </form>
+              </li>
+            </ul>
+            <p class="tomt liten" th:if="${a.bilar.isEmpty()}">Ingen bil registrerad.</p>
           </li>
         </ul>
 
-        <h3 class="delrubrik">Ny ägare</h3>
-        <form class="stack" method="post" th:action="@{/bilverkstad/agare}">
-          <input type="hidden" name="dag" th:value="${dag}">
-          <label>Kundens namn <input type="text" name="namn" required placeholder="t.ex. Lisa Ek"></label>
-          <div class="rad">
-            <label>Telefon <input type="tel" name="telefon"></label>
-            <label>Mejl <input type="text" name="mejl" placeholder="namn@exempel.se"></label>
-          </div>
-          <button type="submit">Lägg till ägare</button>
-        </form>
+        <details class="lagg-till">
+          <summary>+ Registrera en bil</summary>
+          <form class="stack" method="post" th:action="@{/bilverkstad/bil}">
+            <input type="hidden" name="dag" th:value="${dag}">
+            <div class="rad">
+              <label>Regnummer <input type="text" name="regnr" required maxlength="10" placeholder="t.ex. ABC123"></label>
+              <label>Årsmodell <input type="number" name="arsmodell" min="1950" max="2030" placeholder="2024"></label>
+            </div>
+            <label>Bilmodell
+              <select name="modellId" required>
+                <option th:each="m : ${modeller}" th:value="${m.id}" th:text="${m.namn} + ' (' + ${m.drivmedelText.toLowerCase()} + ')'">Volvo V90 T4 (bensin)</option>
+              </select>
+            </label>
+            <label>Ägare
+              <select name="agareId" required>
+                <option th:each="a : ${agare}" th:value="${a.id}" th:text="${a.namn}">Anna</option>
+              </select>
+            </label>
+            <button type="submit">Registrera bilen</button>
+          </form>
+        </details>
+
+        <details class="lagg-till">
+          <summary>+ Ny ägare</summary>
+          <form class="stack" method="post" th:action="@{/bilverkstad/agare}">
+            <input type="hidden" name="dag" th:value="${dag}">
+            <label>Kundens namn <input type="text" name="namn" required placeholder="t.ex. Lisa Ek"></label>
+            <div class="rad">
+              <label>Telefon <input type="tel" name="telefon"></label>
+              <label>Mejl <input type="text" name="mejl" placeholder="namn@exempel.se"></label>
+            </div>
+            <button type="submit">Lägg till ägare</button>
+          </form>
+        </details>
       </section>
 
       <section class="kort">
         <h2>Lägg upp en ny tid i schemat</h2>
-        <p class="liten">För verkstaden: en ny lucka som ägarna sedan kan boka. Själva bokningen gör du i tiderna till vänster.</p>
+        <p class="liten">För verkstaden: en ny lucka som bilarna sedan kan bokas in på. Själva bokningen gör du i tiderna till vänster.</p>
         <form class="stack" method="post" th:action="@{/bilverkstad/tid}">
           <label>Tjänst <input type="text" name="namn" required placeholder="t.ex. Däckbyte"></label>
           <div class="rad">
@@ -141,12 +201,13 @@
           </div>
           <div class="rad">
             <label>Antal platser (bilar) <input type="number" name="maxBilar" value="3" required></label>
-            <label>Mekaniker
-              <select name="mekanikerId">
-                <option th:each="m : ${mekaniker}" th:value="${m.id}" th:text="${m.namn}">Johan</option>
-              </select>
-            </label>
+            <label>Grundpris (kr) <input type="number" name="pris" value="1000" step="1" required></label>
           </div>
+          <label>Mekaniker
+            <select name="mekanikerId">
+              <option th:each="m : ${mekaniker}" th:value="${m.id}" th:text="${m.namn}">Johan</option>
+            </select>
+          </label>
           <button type="submit">Lägg upp tiden</button>
         </form>
       </section>

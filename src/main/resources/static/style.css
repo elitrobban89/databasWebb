@@ -442,3 +442,70 @@ code { background: rgba(255, 255, 255, .08); }
   button::after { display: none; }
 }
 @keyframes skimmer { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+
+/* =====================================================================
+   Bokade bilar: registreringsskylt, modell, ägare och pris
+   ===================================================================== */
+.tid .mek { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.grundpris { font-size: .8rem; color: var(--svag); font-variant-numeric: tabular-nums; }
+
+/* Svensk registreringsskylt: vit med blå EU-remsa till vänster */
+.skylt {
+  display: inline-flex; align-items: center; flex: none; position: relative;
+  font-family: var(--mono); font-weight: 800; font-size: .78rem; letter-spacing: 1px; color: #111827;
+  background: linear-gradient(180deg, #ffffff, #e5e7eb); border: 1px solid #9ca3af; border-radius: 5px;
+  padding: 2px 7px 2px 15px; line-height: 1.35; box-shadow: 0 1px 0 rgba(255, 255, 255, .4) inset, 0 2px 6px rgba(0, 0, 0, .35);
+}
+.skylt::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 9px; border-radius: 4px 0 0 4px;
+  background: #1d4ed8; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15);
+}
+
+.bilar { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.bilar li, .agarbilar li {
+  display: flex; align-items: center; gap: 9px; background: var(--glas-djup); border: 1px solid rgba(255, 255, 255, .06);
+  border-radius: 10px; padding: 6px 6px 6px 8px; transition: border-color .2s, background .2s;
+}
+.bilar li:hover { border-color: rgba(var(--glod), .35); background: rgba(var(--glod), .05); }
+.bilinfo { display: grid; line-height: 1.25; min-width: 0; flex: 1; font-size: .86rem; }
+.bilinfo b, .bilinfo > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.bilinfo small { color: var(--svag); font-size: .74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bilar .pris {
+  font-weight: 800; font-size: .86rem; color: rgb(var(--glod)); white-space: nowrap; cursor: help;
+  font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(var(--glod), .35);
+}
+.bilar li form, .agarbilar li form { margin: 0; }
+
+.summa-rad {
+  display: flex; justify-content: space-between; align-items: baseline; padding: 6px 4px 0;
+  border-top: 1px dashed rgba(255, 255, 255, .12); font-size: .82rem; color: var(--dampad);
+}
+.summa-rad b { color: rgb(var(--glod)); font-size: 1rem; font-variant-numeric: tabular-nums; text-shadow: 0 0 14px rgba(var(--glod), .45); }
+
+/* Ägare och bilar i sidopanelen */
+.agarlista { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 12px; }
+.agarrad { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .92rem; }
+.agarrad form { margin: 0; }
+.agarbilar { list-style: none; margin: 6px 0 0; padding: 0 0 0 10px; display: grid; gap: 5px; border-left: 2px solid rgba(var(--glod), .25); }
+.agarbilar li { padding: 5px 5px 5px 7px; }
+.agarlista .tomt { margin: 4px 0 0 12px; }
+
+.lagg-till { margin-top: 10px; border-top: 1px solid var(--glas-kant); padding-top: 10px; }
+.lagg-till summary { cursor: pointer; font-weight: 700; color: var(--dampad); font-size: .92rem; list-style: none; }
+.lagg-till summary::-webkit-details-marker { display: none; }
+.lagg-till summary:hover { color: rgb(var(--glod)); }
+.lagg-till[open] summary { color: rgb(var(--glod)); margin-bottom: 10px; }
+select optgroup { font-style: normal; font-weight: 700; color: var(--dampad); background: #0f1424; }
+select option { color: var(--text); background: #0f1424; }
+
+/* Bokad bil i ett tidskort: skylt, pris och ✕ på första raden, modell och ägare under */
+.bilar li { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; column-gap: 8px; row-gap: 3px; }
+.bilar li .skylt { grid-column: 1; grid-row: 1; }
+.bilar li .pris { grid-column: 3; grid-row: 1; }
+.bilar li form { grid-column: 4; grid-row: 1; }
+.bilar li .bilinfo { grid-column: 1 / -1; grid-row: 2; display: flex; align-items: baseline; gap: 6px; padding-left: 2px; }
+.bilar li .bilinfo small::before { content: '· '; }
+
+/* Boka-raden: listan krymper i stället för att trycka ut knappen ur kortet */
+.tid form.atgard { flex-wrap: nowrap; }
+.tid form.atgard select { flex: 1 1 0; min-width: 0; width: auto; }

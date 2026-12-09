@@ -2,10 +2,13 @@ package se.databaser.bilverkstad;
 
 import jakarta.persistence.*;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 
-/** En rad i bilverkstad.agare. Bokningarna ligger i kopplingstabellen bokning (VG-delen i Inl 3). */
+/**
+ * En rad i bilverkstad.agare. I webbversionen bokas bilarna, inte ägaren: ägarens bokningar
+ * nås via bilarna (bil.agare_id → bokning.regnr).
+ */
 @Entity
 @Table(name = "agare", catalog = "bilverkstad")
 public class Agare {
@@ -24,11 +27,10 @@ public class Agare {
     @Column(length = 100, unique = true)
     private String mejl;
 
-    @ManyToMany
-    @JoinTable(name = "bokning", catalog = "bilverkstad",
-            joinColumns = @JoinColumn(name = "agare_id"),
-            inverseJoinColumns = @JoinColumn(name = "tid_id"))
-    private Set<Verkstadstid> tider = new HashSet<>();
+    /** Bilarna som pekar på ägaren. Ingen cascade: en ägare med bilar stoppas av FOREIGN KEY. */
+    @OneToMany(mappedBy = "agare")
+    @OrderBy("regnr")
+    private List<Bil> bilar = new ArrayList<>();
 
     protected Agare() {
     }
@@ -43,5 +45,11 @@ public class Agare {
     public String getNamn() { return namn; }
     public String getTelefon() { return telefon; }
     public String getMejl() { return mejl; }
-    public Set<Verkstadstid> getTider() { return tider; }
+    public List<Bil> getBilar() { return bilar; }
+
+    /** "Sofia" */
+    public String getFornamn() {
+        int mellanslag = namn.indexOf(' ');
+        return mellanslag > 0 ? namn.substring(0, mellanslag) : namn;
+    }
 }

@@ -45,7 +45,9 @@ public final class DatabasFel {
             return new Meddelande("Något gick fel: " + fel.getClass().getSimpleName(), fel.getMessage());
         }
         String text = switch (sql.getErrorCode()) {
-            case 1062 -> "UNIQUE stoppade ändringen: värdet finns redan i en annan rad.";
+            case 1062 -> sql.getMessage() != null && sql.getMessage().contains("PRIMARY")
+                    ? "PRIMARY KEY stoppade ändringen: nyckeln finns redan i en annan rad."
+                    : "UNIQUE stoppade ändringen: värdet finns redan i en annan rad.";
             case 3819 -> "CHECK stoppade ändringen: värdet bryter mot ett villkor i tabellen.";
             case 1451 -> "FOREIGN KEY stoppade ändringen: andra rader pekar fortfarande på den här raden.";
             case 1452 -> "FOREIGN KEY stoppade ändringen: raden pekar på något som inte finns.";
