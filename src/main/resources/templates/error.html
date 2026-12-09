@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Sidan finns inte')}"></head>
+<body>
+<div class="sida">
+  <header th:replace="~{fragments :: topp}"></header>
+  <div class="mitten">
+    <div>
+      <h1 th:text="${status == 404} ? 'Sidan finns inte' : 'Något gick fel'">Något gick fel</h1>
+      <p class="ingress" th:text="${status == 400} ? 'Formuläret innehöll ett värde som inte gick att läsa.' : 'Felkod ' + ${status}"></p>
+      <p><a th:href="@{/}">← Till startsidan</a></p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

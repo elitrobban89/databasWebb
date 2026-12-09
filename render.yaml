@@ -1,0 +1,10 @@
+# Render Blueprint: New → Blueprint → välj det här repot
+services:
+  - type: web
+    name: databaswebb
+    runtime: docker
+    plan: free
+    healthCheckPath: /halsa          # 200 först när MySQL i containern svarar
+    envVars:
+      - key: FRAME_ANCESTORS         # vilka sidor som får visa appen i en iframe
+        value: "'self' https://elitrobban.se https://www.elitrobban.se"

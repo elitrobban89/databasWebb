@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Fel')}"></head>
+<body>
+<div class="sida">
+  <header th:replace="~{fragments :: topp}"></header>
+  <div class="meddelande fel" role="alert">
+    <strong>Något gick fel mot databasen</strong>
+    <span th:text="${meddelande.text()}">Fel</span>
+    <code th:if="${meddelande.mysql()}" th:text="${meddelande.mysql()}"></code>
+  </div>
+  <p><a th:href="@{/}">← Till startsidan</a></p>
+  <footer th:replace="~{fragments :: fot}"></footer>
+</div>
+</body>
+</html>

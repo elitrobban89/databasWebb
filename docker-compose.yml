@@ -1,0 +1,12 @@
+# Kör hela appen lokalt, i samma container som på Render:
+#   docker compose up --build      → http://localhost:8080
+# MySQL och Spring Boot startar i containern "databaswebb". Databasen byggs från SQL-skripten
+# vid varje start och nås bara inifrån containern, till exempel:
+#   docker exec -it databaswebb mysql bilverkstad
+services:
+  databaswebb:
+    build: .
+    container_name: databaswebb
+    ports:
+      - "8080:8080"
+    mem_limit: 512m          # samma minne som Renders gratisplan

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Start')}"></head>
+<body>
+<div class="sida">
+  <header th:replace="~{fragments :: topp}"></header>
+  <th:block th:replace="~{fragments :: meddelanden}"></th:block>
+
+  <section class="hjalte">
+    <h1>Två databaser, live i Docker</h1>
+    <p class="ingress">Två projekt från kursen <em>Utveckling mot databaser</em>, nu interaktiva. Allt du gör här
+      ändrar i en riktig MySQL-databas. Försök gärna bryta mot reglerna: databasen stoppar det och visar varför.</p>
+  </section>
+
+  <div class="rutnat tva">
+    <a class="kort projekt" th:href="@{/bilverkstad}">
+      <span class="ikon">🔧</span>
+      <span class="etikett">Inlämningsuppgift 3</span>
+      <h2>Bilverkstaden</h2>
+      <span class="liten">Mekaniker, verkstadstider och bokningar · JPA med @ManyToMany</span>
+      <ul>
+        <li>Veckoschema med beläggning per tid</li>
+        <li>Boka och avboka ägare, fullbokade tider stoppas</li>
+        <li>Fem SQL-frågor live: WHERE, JOIN, GROUP BY, LEFT JOIN</li>
+      </ul>
+      <span class="ga">Öppna bilverkstaden →</span>
+    </a>
+    <a class="kort projekt" th:href="@{/klinik}">
+      <span class="ikon">🐾</span>
+      <span class="etikett">Inlämningsuppgift 2</span>
+      <h2>Veterinärkliniken</h2>
+      <span class="liten">Ägare, djur och besök · normaliserad till 3NF med en egen artabell</span>
+      <ul>
+        <li>Registrera besök, ägare och djur</li>
+        <li>Transaktion: flytta ett djur, med COMMIT eller ROLLBACK</li>
+        <li>Säker sökning med parametriserad SQL</li>
+      </ul>
+      <span class="ga">Öppna kliniken →</span>
+    </a>
+  </div>
+
+  <section class="kort">
+    <span class="etikett docker">🐳 Docker</span>
+    <h2>Så körs det</h2>
+    <div class="flode">
+      <div class="steg"><b>Din webbläsare</b>klickar, bokar och skickar formulär</div>
+      <span class="pil">→</span>
+      <div class="container-ram">
+        <span class="rubrik">Docker-container · <span th:text="${info.image()}">mysql</span></span>
+        <div class="steg"><b>Spring Boot</b>Java 27, JPA/Hibernate och JDBC. Tar emot sidan och frågar databasen</div>
+        <span class="pil">⇄</span>
+        <div class="steg"><b>MySQL</b>databaserna <code>bilverkstad</code> och <code>vetclinic</code>, byggda från SQL-skripten</div>
+      </div>
+    </div>
+
+    <dl class="fakta">
+      <div><dt>MySQL-version</dt><dd th:text="${info.mysqlVersion()}">9.5.0</dd></div>
+      <div><dt>Image</dt><dd th:text="${info.image()}">mysql</dd></div>
+      <div><dt>Container</dt><dd th:text="${info.containerId()}">abc123</dd></div>
+      <div><dt>Containern uppe</dt><dd th:text="${info.containerUppe()}">5 min</dd></div>
+      <div><dt>Databasen byggd</dt><dd th:text="${info.databasenByggd() != null} ? ${#temporals.format(info.databasenByggd(), 'yyyy-MM-dd HH:mm:ss')} : '–'">–</dd></div>
+      <div th:if="${info.commit()}"><dt>Commit</dt><dd th:text="${info.commit()}">abc1234</dd></div>
+    </dl>
+
+    <h3>Rader per tabell just nu</h3>
+    <div class="tabellantal">
+      <span th:each="t : ${info.tabeller()}"><span th:text="${t.databas()} + '.' + ${t.namn()}">tabell</span><b th:text="${t.rader()}">0</b></span>
+    </div>
+
+    <p class="liten">Containern bygger databaserna från SQL-skripten varje gång den startar
+      (<code>docker-entrypoint-initdb.d</code>, precis som <code>docker run mysql</code>), så allt du ändrar är tillfälligt.</p>
+    <form class="inline" method="post" th:action="@{/aterstall}" data-bekrafta="Köra SQL-skripten igen och återställa all demodata?">
+      <button class="diskret" type="submit">↺ Återställ demodata</button>
+    </form>
+  </section>
+
+  <footer th:replace="~{fragments :: fot}"></footer>
+</div>
+</body>
+</html>

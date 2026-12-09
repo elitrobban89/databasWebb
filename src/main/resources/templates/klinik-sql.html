@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Veterinärkliniken – SQL')}"></head>
+<body>
+<div class="sida">
+  <header th:replace="~{fragments :: topp}"></header>
+
+  <h1>🐾 Veterinärkliniken</h1>
+  <p class="ingress">Säker sökning med JDBC och fyra SQL-frågor, körda mot databasen när sidan laddas.</p>
+
+  <nav class="undermeny">
+    <a th:href="@{/klinik}">Ägare och besök</a>
+    <a class="aktiv" th:href="@{/klinik/sql}">SQL och säker sökning</a>
+  </nav>
+
+  <section class="kort fraga">
+    <span class="etikett">Uppgift 8</span>
+    <h2>🔒 Säker sökning (PreparedStatement)</h2>
+    <p class="liten">Sök på ett djurnamn. Prova också <code>' OR '1'='1</code>: texten skickas som en parameter och blir
+      aldrig en del av SQL-koden, så den söker bara efter just den texten.</p>
+    <form class="inline" method="get" th:action="@{/klinik/sql}">
+      <input type="search" name="sok" th:value="${sok}" placeholder="t.ex. Re" aria-label="Djurnamn" maxlength="60">
+      <button type="submit">Sök</button>
+    </form>
+    <pre class="sql" th:text="${sokSql}">SELECT …</pre>
+    <th:block th:if="${sokResultat}">
+      <p class="liten">Parametern <code th:text="'%' + ${sok} + '%'">%Re%</code> skickades separat från SQL-koden.</p>
+      <th:block th:replace="~{fragments :: sqltabell(${sokResultat})}"></th:block>
+      <p class="liten">Så hade det sett ut med strängsammanslagning, och därför används det inte. Det här körs aldrig:</p>
+      <pre class="sql farlig" th:text="${farligSql}">farlig</pre>
+    </th:block>
+  </section>
+
+  <section class="kort fraga" th:each="f : ${fragor}">
+    <h2><span class="nr" th:text="${f.nummer()} + '.'">1.</span><span th:text="${f.rubrik()}">Rubrik</span></h2>
+    <p class="liten" th:text="${f.forklaring()}">Förklaring</p>
+    <pre class="sql" th:text="${f.sql()}">SELECT …</pre>
+    <th:block th:replace="~{fragments :: sqltabell(${f.resultat()})}"></th:block>
+  </section>
+
+  <footer th:replace="~{fragments :: fot}"></footer>
+</div>
+</body>
+</html>

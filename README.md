@@ -1,1 +1,91 @@
 # databasWebb
+
+**Live:** [elitrobban.se/databaser](https://elitrobban.se/databaser/) · appen direkt: [databaswebb.onrender.com](https://databaswebb.onrender.com/)
+
+Två databasprojekt från kursen *Utveckling mot databaser* (ITHS) som en interaktiv webbapp: **bilverkstaden** (Inlämningsuppgift 3) och **veterinärkliniken** (Inlämningsuppgift 2). Allt besökaren gör ändrar i en riktig MySQL-databas, och bryter man mot en regel stoppar databasen det och sidan visar varför.
+
+## Docker
+
+MySQL och appen körs i **en** Docker-container, byggd på den officiella `mysql`-imagen (samma som i kursen):
+
+```
+┌──────────── Docker-container (mysql:9.5.0 + Java 27) ────────────┐
+│                                                                   │
+│  docker-entrypoint.sh ── kör /docker-entrypoint-initdb.d/         │
+│        │                   00-anvandare.sh   (rättigheter)        │
+│        │                   01-bilverkstad.sql                     │
+│        │                   02-vetclinic.sql                       │
+│        ▼                                                          │
+│     MySQL (127.0.0.1:3306) ◄──── JDBC ──── Spring Boot (:8080) ◄──┼── webbläsaren
+│                                                                   │
+└───────────────────────────────────────────────────────────────────┘
+```
+
+- **Ingen volym:** databasen byggs från SQL-skripten varje gång containern startar, så allt besökare ändrar är tillfälligt. Knappen *Återställ demodata* kör samma skript igen.
+- **Inga lösenord i repot:** `docker/start.sh` slumpar root- och applösenord vid varje start. MySQL lyssnar bara på `127.0.0.1` inne i containern.
+- **512 MB:** MySQL är nedbantad i `docker/mysql-liten.cnf` (ingen performance_schema, liten buffertpool, ingen binlogg) så att MySQL och JVM:en ryms i Renders gratisplan.
+- Appen startar parallellt med MySQL och visar "MySQL startar …" tills databasen svarar. `/halsa` svarar 200 först när MySQL är redo.
+
+### Kör lokalt
+
+```bash
+docker compose up --build                       # http://localhost:8080
+docker exec -it databaswebb mysql bilverkstad   # SQL-prompt mot databasen i containern
+```
+
+## Vad appen kan
+
+**🔧 Bilverkstaden** (`bilverkstad`): mekaniker, verkstadstider och ägare. Bokningarna ligger i kopplingstabellen `bokning` (`@ManyToMany` + `@JoinTable`).
+- veckoschema per dag (`findByVeckodag` med JPQL) med beläggning bokade/`max_bilar`
+- boka och avboka, ny ägare, ny verkstadstid, ta bort tid eller ägare
+- de fem SQL-frågorna från inlämningen körs live: WHERE/ORDER BY, JOIN, GROUP BY, LEFT JOIN, antal bokningar per tid
+
+**🐾 Veterinärkliniken** (`vetclinic`): ägare, djur, besök och arter (normaliserad, artabellen från Del D).
+- nytt besök, ny ägare, nytt djur, ta bort besök
+- **transaktion** (uppgift 6): ny ägare + flytta djur, med COMMIT, eller ROLLBACK om man kryssar i "Avbryt efter INSERT"
+- **säker sökning** (uppgift 8): `PreparedStatement` med `?`, prova `' OR '1'='1`
+- fyra SQL-frågor live: JOIN över tre tabeller, LEFT JOIN + GROUP BY, COALESCE, IS NULL
+
+**Regler som databasen stoppar** (MySQL:s felkod översätts till svenska i `DatabasFel`):
+
+| Försök | Regel |
+|---|---|
+| mejl/telefon som redan finns | `UNIQUE` (1062) |
+| verkstadstid med 0 platser, besök med negativ avgift | `CHECK` (3819) |
+| ta bort en tid med bokningar, en ägare med bil | `FOREIGN KEY` (1451) |
+| för lång text | `VARCHAR` (1406) |
+| boka en full tid | appen själv (`max_bilar`) |
+
+## Teknik
+
+| | |
+|---|---|
+| Databas | MySQL 9.5 i Docker (officiella `mysql`-imagen) |
+| Språk | Java 27 |
+| Ramverk | Spring Boot 4.2 (Web MVC, Data JPA), Thymeleaf |
+| ORM | JPA med Hibernate (`EntityManager`, JPQL), JDBC för SQL-frågorna |
+| Drift | Render, Docker-tjänst (`render.yaml`), visas i en iframe på elitrobban.se |
+
+## Filer
+
+```
+Dockerfile                    bygger jar-filen, lägger Java på mysql-imagen
+docker/start.sh               slumpar lösenord, startar MySQL och appen
+docker/00-anvandare.sh        initdb: appens användare får rättigheter på båda databaserna
+docker/mysql-liten.cnf        MySQL-inställningar för 512 MB
+docker-compose.yml            kör containern lokalt
+render.yaml                   Render Blueprint
+src/main/resources/db/        01-bilverkstad.sql (create.sql från Inl 3), 02-vetclinic.sql (Inl 2 + Del D)
+src/main/java/se/databaser/
+  bilverkstad/                Mekaniker, Verkstadstid, Agare, VerkstadService, BilverkstadController
+  vetclinic/                  Owner, Pet, Species, Visit, KlinikService, KlinikController
+  system/                     SQL-körning, felöversättning, återställning, Docker-panelen, säkerhetshuvuden
+wordpress/databaser-sida.html Anpassad HTML-block för elitrobban.se/databaser
+```
+
+## Ursprung
+
+- Bilverkstaden: Inlämningsuppgift 3 (bilverkstad)
+- Veterinärkliniken: Inlämningsuppgift 2 (vetclinic)
+
+Webbversionen (Spring Boot, sidor och Docker-uppsättningen) är skriven med hjälp av Claude Code.

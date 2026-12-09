@@ -1,0 +1,31 @@
+# MySQL för en liten container: databaserna är små, och appen delar 512 MB med MySQL.
+[mysqld]
+# Bara appen i samma container ska nå databasen
+bind-address = 127.0.0.1
+mysqlx = OFF
+skip-name-resolve
+host-cache-size = 0
+
+# Minne
+performance_schema = OFF
+innodb_buffer_pool_size = 32M
+innodb_log_buffer_size = 4M
+# Redo-loggen tar disk, inte minne. 8M gav varningar när initdb-skripten kördes.
+innodb_redo_log_capacity = 32M
+key_buffer_size = 1M
+max_connections = 20
+table_open_cache = 128
+table_definition_cache = 400
+tmp_table_size = 4M
+max_heap_table_size = 4M
+
+# Ingen replikering, så ingen binlogg
+disable_log_bin
+
+character-set-server = utf8mb4
+collation-server = utf8mb4_0900_ai_ci
+
+# mysql-klienten (som kör initdb-skripten) gissar annars teckenkodning från containerns locale,
+# som är POSIX: då läses UTF-8-filerna som latin1 och "Däckbyte" blir "DÃ¤ckbyte".
+[client]
+default-character-set = utf8mb4

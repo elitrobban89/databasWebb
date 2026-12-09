@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Bilverkstaden – SQL')}"></head>
+<body>
+<div class="sida">
+  <header th:replace="~{fragments :: topp}"></header>
+
+  <h1>🔧 Bilverkstaden</h1>
+  <p class="ingress">De fem SQL-frågorna från inlämningen, körda mot databasen när sidan laddas. Ändra något i schemat
+    och kom tillbaka: resultaten följer med.</p>
+
+  <nav class="undermeny">
+    <a th:href="@{/bilverkstad(dag=${dag})}">Schema och bokning</a>
+    <a class="aktiv" th:href="@{/bilverkstad/sql(dag=${dag})}">SQL-frågor</a>
+  </nav>
+
+  <section class="kort fraga" th:each="f : ${fragor}">
+    <h2><span class="nr" th:text="${f.nummer()} + '.'">1.</span><span th:text="${f.rubrik()}">Rubrik</span></h2>
+    <p class="liten" th:text="${f.forklaring()}">Förklaring</p>
+    <form class="inline" method="get" th:action="@{/bilverkstad/sql}" th:if="${f.nummer() == '1'}">
+      <label>Veckodag (parametern ?)
+        <select name="dag" data-skicka>
+          <option th:each="d : ${dagar}" th:value="${d.key}" th:text="${d.value}" th:selected="${d.key == dag}">Måndag</option>
+        </select>
+      </label>
+      <noscript><button type="submit">Kör</button></noscript>
+    </form>
+    <pre class="sql" th:text="${f.sql()}">SELECT …</pre>
+    <th:block th:replace="~{fragments :: sqltabell(${f.resultat()})}"></th:block>
+  </section>
+
+  <footer th:replace="~{fragments :: fot}"></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Veterinärkliniken')}"></head>
+<body>
+<div class="sida">
+  <header th:replace="~{fragments :: topp}"></header>
+
+  <h1>🐾 Veterinärkliniken</h1>
+  <p class="ingress">Ett kalkylblad med upprepade ägare och djur, normaliserat till tabellerna <code>owner</code>,
+    <code>pet</code>, <code>visit</code> och <code>species</code>. Varje ägare och djur lagras en gång, och
+    främmande nycklar binder ihop dem.</p>
+
+  <nav class="undermeny">
+    <a class="aktiv" th:href="@{/klinik}">Ägare och besök</a>
+    <a th:href="@{/klinik/sql}">SQL och säker sökning</a>
+  </nav>
+
+  <th:block th:replace="~{fragments :: meddelanden}"></th:block>
+
+  <div class="rutnat huvud">
+    <main>
+      <h2 th:text="'Ägare (' + ${agare.size()} + ' rader i owner)'">Ägare</h2>
+      <article class="kort agare-kort" th:each="o : ${agare}">
+        <h3><span th:text="${o.name}">Anna Berg</span><small th:text="'owner_id ' + ${o.id} + ' · ' + ${o.phone}">070</small></h3>
+        <p class="tomt" th:if="${o.pets.isEmpty()}">Inga djur registrerade.</p>
+        <div class="djur" th:each="p : ${o.pets}">
+          <div class="namn">
+            <span th:text="${p.name}">Rex</span>
+            <span class="etikett" th:text="${p.species.name}">Hund</span>
+            <span class="summa" th:unless="${p.visits.isEmpty()}"
+                  th:text="${p.visits.size()} + ' besök · ' + ${#numbers.formatInteger(p.totalFee, 1, 'WHITESPACE')} + ' kr'"></span>
+          </div>
+          <p class="tomt" th:if="${p.visits.isEmpty()}">Inga besök än.</p>
+          <div class="tabellram" th:unless="${p.visits.isEmpty()}">
+            <table>
+              <thead><tr><th>visit_date</th><th>diagnosis</th><th class="tal">fee</th><th></th></tr></thead>
+              <tbody>
+                <tr th:each="v : ${p.visits}">
+                  <td th:text="${v.visitDate}">2026-01-10</td>
+                  <td th:text="${v.diagnosis}">Vaccination</td>
+                  <td class="tal" th:text="${#numbers.formatInteger(v.fee, 1, 'WHITESPACE')} + ' kr'">450 kr</td>
+                  <td>
+                    <form method="post" th:action="@{/klinik/besok/ta-bort}"
+                          th:attr="data-bekrafta='Ta bort besöket ' + ${v.diagnosis} + '?'">
+                      <input type="hidden" name="visitId" th:value="${v.id}">
+                      <button class="diskret liten" type="submit" aria-label="Ta bort besöket">✕</button>
+                    </form>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidopanel">
+      <section class="kort">
+        <h2>🧪 Testa reglerna</h2>
+        <ul class="testa">
+          <li>Registrera ett besök med avgiften <b>-200</b> → <code>CHECK (fee &gt;= 0)</code></li>
+          <li>Lägg till en ägare med telefon <b>070-111 11 11</b> → <code>UNIQUE</code></li>
+          <li>Kryssa i <b>Avbryt efter INSERT</b> när du flyttar ett djur → <code>ROLLBACK</code></li>
+          <li>En diagnos på över 100 tecken → <code>VARCHAR(100)</code></li>
+        </ul>
+      </section>
+
+      <section class="kort">
+        <h2>Nytt besök</h2>
+        <form class="stack" method="post" th:action="@{/klinik/besok}">
+          <label>Djur
+            <select name="petId">
+              <option th:each="p : ${djur}" th:value="${p.id}" th:text="${p.name} + ' (' + ${p.species.name} + ', ' + ${p.owner.name} + ')'">Rex</option>
+            </select>
+          </label>
+          <div class="rad">
+            <label>Datum <input type="date" name="datum" th:value="${idag}" required></label>
+            <label>Avgift (kr) <input type="number" name="avgift" step="0.01" value="450" required></label>
+          </div>
+          <label>Diagnos <input type="text" name="diagnos" required placeholder="t.ex. Vaccination"></label>
+          <button type="submit">Spara besök</button>
+        </form>
+      </section>
+
+      <section class="kort">
+        <h2>🔁 Transaktion: flytta djur</h2>
+        <p class="liten">Uppgift 6: en ny ägare (<code>INSERT</code>) och flytten (<code>UPDATE pet</code>) i samma
+          transaktion. Antingen sparas båda (<code>COMMIT</code>) eller ingen (<code>ROLLBACK</code>).</p>
+        <form class="stack" method="post" th:action="@{/klinik/flytta}">
+          <label>Djur
+            <select name="petId">
+              <option th:each="p : ${djur}" th:value="${p.id}" th:text="${p.name} + ' (hos ' + ${p.owner.name} + ')'">Rex</option>
+            </select>
+          </label>
+          <div class="rad">
+            <label>Ny ägare <input type="text" name="namn" required value="Gösta Bergling"></label>
+            <label>Telefon <input type="tel" name="telefon" required value="079-999 99 99"></label>
+          </div>
+          <label class="kryss"><input type="checkbox" name="avbryt" value="true"> Avbryt efter INSERT (visa ROLLBACK)</label>
+          <button type="submit">Kör transaktionen</button>
+        </form>
+      </section>
+
+      <section class="kort">
+        <h2>Ny ägare</h2>
+        <form class="stack" method="post" th:action="@{/klinik/agare}">
+          <div class="rad">
+            <label>Namn <input type="text" name="namn" required></label>
+            <label>Telefon <input type="tel" name="telefon" required></label>
+          </div>
+          <button type="submit">Lägg till ägare</button>
+        </form>
+      </section>
+
+      <section class="kort">
+        <h2>Nytt djur</h2>
+        <form class="stack" method="post" th:action="@{/klinik/djur}">
+          <label>Namn <input type="text" name="namn" required></label>
+          <div class="rad">
+            <label>Art
+              <select name="speciesId">
+                <option th:each="s : ${arter}" th:value="${s.id}" th:text="${s.name}">Hund</option>
+              </select>
+            </label>
+            <label>Ägare
+              <select name="ownerId">
+                <option th:each="o : ${agare}" th:value="${o.id}" th:text="${o.name}">Anna</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit">Registrera djur</button>
+        </form>
+      </section>
+    </aside>
+  </div>
+
+  <footer th:replace="~{fragments :: fot}"></footer>
+</div>
+</body>
+</html>

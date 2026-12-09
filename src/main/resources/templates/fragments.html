@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titel)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${titel} + ' · Databaser'">Databaser</title>
+  <link rel="stylesheet" th:href="@{/style.css}">
+  <script th:src="@{/app.js}" defer></script>
+</head>
+<body>
+
+<header th:fragment="topp" class="topp">
+  <a class="logga" th:href="@{/}">🛢️ Databaser</a>
+  <nav class="meny">
+    <a th:href="@{/}" th:classappend="${aktiv == 'start'} ? 'aktiv'">Start</a>
+    <a th:href="@{/bilverkstad}" th:classappend="${aktiv == 'bilverkstad'} ? 'aktiv'">🔧 Bilverkstad</a>
+    <a th:href="@{/klinik}" th:classappend="${aktiv == 'klinik'} ? 'aktiv'">🐾 Veterinärklinik</a>
+  </nav>
+  <span class="docker-chip" title="MySQL och appen körs i samma Docker-container"><span class="prick"></span>🐳 MySQL i Docker</span>
+</header>
+
+<th:block th:fragment="meddelanden">
+  <div class="meddelande ok" th:if="${param.ok}" role="status">
+    <strong>✓ Klart</strong><span th:text="${param.ok[0]}"></span>
+  </div>
+  <div class="meddelande fel" th:if="${param.fel}" role="alert">
+    <strong>✋ Databasen stoppade ändringen</strong><span th:text="${param.fel[0]}"></span>
+    <code th:if="${param.mysql}" th:text="'MySQL: ' + ${param.mysql[0]}"></code>
+  </div>
+</th:block>
+
+<th:block th:fragment="sqltabell(res)">
+  <div class="tabellram">
+    <table>
+      <thead><tr><th th:each="k : ${res.kolumner()}" th:text="${k}" th:classappend="${res.numeriska()[kStat.index]} ? 'tal'"></th></tr></thead>
+      <tbody>
+        <tr th:each="rad : ${res.rader()}">
+          <td th:each="v : ${rad}"
+              th:classappend="${v == null} ? 'null' : (${res.numeriska()[vStat.index]} ? 'tal')"
+              th:text="${v == null} ? 'NULL' : ${v}"></td>
+        </tr>
+        <tr th:if="${res.rader().isEmpty()}"><td class="null" th:colspan="${res.kolumner().size()}">(inga rader)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="resultatrad" th:text="${res.rader().size()} + (${res.rader().size() == 1} ? ' rad' : ' rader') + ' · ' + ${res.millis()} + ' ms'"></div>
+</th:block>
+
+<footer th:fragment="fot" class="fot">
+  <span>🐳 MySQL och Spring Boot i en Docker-container</span>
+  <span>Java 27 · Spring Boot · JPA/Hibernate · Thymeleaf</span>
+  <span>Kursen <em>Utveckling mot databaser</em>, ITHS</span>
+  <a href="https://github.com/elitrobban89/databasWebb" target="_blank" rel="noopener">Källkod</a>
+</footer>
+
+</body>
+</html>
