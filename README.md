@@ -1,6 +1,6 @@
 # databasWebb
 
-**Live:** [elitrobban.se/databaser](https://elitrobban.se/databaser/) · appen direkt: [databaswebb.onrender.com](https://databaswebb.onrender.com/)
+**Live:** [elitrobban.se/databasprojekt](https://elitrobban.se/databasprojekt/) · appen direkt: [databaswebb.onrender.com](https://databaswebb.onrender.com/)
 
 Två databasprojekt från kursen *Utveckling mot databaser* (ITHS) som en interaktiv webbapp: **bilverkstaden** (Inlämningsuppgift 3) och **veterinärkliniken** (Inlämningsuppgift 2). Allt besökaren gör ändrar i en riktig MySQL-databas, och bryter man mot en regel stoppar databasen det och sidan visar varför.
 
@@ -80,7 +80,7 @@ src/main/java/se/databaser/
   bilverkstad/                Mekaniker, Verkstadstid, Agare, VerkstadService, BilverkstadController
   vetclinic/                  Owner, Pet, Species, Visit, KlinikService, KlinikController
   system/                     SQL-körning, felöversättning, återställning, Docker-panelen, säkerhetshuvuden
-wordpress/databaser-sida.html Anpassad HTML-block för elitrobban.se/databaser
+wordpress/databaser-sida.html Anpassad HTML-block för elitrobban.se/databasprojekt
 ```
 
 ## Ursprung
