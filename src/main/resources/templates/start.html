@@ -73,7 +73,7 @@
       </div>
     </div>
 
-    <p class="liten">Containern bygger databaserna från SQL-skripten varje gång den startar
+    <p class="liten">Databaserna är byggda från SQL-skripten och börjar om varje gång containern startar
       (<code>docker-entrypoint-initdb.d</code>, precis som <code>docker run mysql</code>), så allt du ändrar är tillfälligt.</p>
     <form class="inline" method="post" th:action="@{/aterstall}" data-bekrafta="Köra SQL-skripten igen och återställa all demodata?">
       <button class="diskret" type="submit">↺ Återställ demodata</button>

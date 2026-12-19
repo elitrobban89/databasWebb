@@ -1,0 +1,7 @@
+-XX:TieredStopAtLevel=1
+-XX:+UseSerialGC
+-Xss512k
+-Xmx200m
+-XX:MaxMetaspaceSize=128m
+-XX:ReservedCodeCacheSize=32m
+-Duser.timezone=Europe/Stockholm

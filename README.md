@@ -11,7 +11,7 @@ MySQL och appen körs i **en** Docker-container, byggd på den officiella `mysql
 ```
 ┌──────────── Docker-container (mysql:9.7.4 + Java 27) ────────────┐
 │                                                                   │
-│  docker-entrypoint.sh ── kör /docker-entrypoint-initdb.d/         │
+│  när imagen byggs: docker-entrypoint.sh kör initdb-skripten       │
 │        │                   00-anvandare.sh   (rättigheter)        │
 │        │                   01-bilverkstad.sql                     │
 │        │                   02-vetclinic.sql                       │
@@ -21,8 +21,9 @@ MySQL och appen körs i **en** Docker-container, byggd på den officiella `mysql
 └───────────────────────────────────────────────────────────────────┘
 ```
 
-- **Ingen volym:** databasen byggs från SQL-skripten varje gång containern startar, så allt besökare ändrar är tillfälligt. Knappen *Återställ demodata* kör samma skript igen.
-- **Inga lösenord i repot:** `docker/start.sh` slumpar root- och applösenord vid varje start. MySQL lyssnar bara på `127.0.0.1` inne i containern.
+- **Databasen ligger färdigbyggd i imagen:** `docker/bygg-databas.sh` låter mysql-imagens entrypoint köra SQL-skripten när imagen byggs, och varje start kopierar fram den färdiga databasen. Därför är allt besökare ändrar tillfälligt. Knappen *Återställ demodata* kör samma skript igen.
+- **Snabbt uppvaknande:** Renders gratisplan har 0,1 processorkärna och somnar efter en kvart. Med färdig databas och Javas startcache (`app.aot`, inspelad i bygget) svarar appen efter 48 sekunder i stället för 155 (uppmätt lokalt med samma resurser 2026-12-19). Sidan på elitrobban.se visar "Databasen vaknar …" så länge.
+- **Inga riktiga lösenord i repot:** `docker/start.sh` slumpar root- och applösenord vid varje start och byter ut bygglösenordet innan MySQL tar emot anslutningar. MySQL lyssnar bara på `127.0.0.1` inne i containern.
 - **512 MB:** MySQL är nedbantad i `docker/mysql-liten.cnf` (ingen performance_schema, liten buffertpool, ingen binlogg) så att MySQL och JVM:en ryms i Renders gratisplan.
 - Appen startar parallellt med MySQL och visar "MySQL startar …" tills databasen svarar. `/halsa` svarar 200 först när MySQL är redo.
 
@@ -75,6 +76,8 @@ docker exec -it databaswebb mysql bilverkstad   # SQL-prompt mot databasen i con
 ```
 Dockerfile                    bygger jar-filen, lägger Java på mysql-imagen
 docker/start.sh               slumpar lösenord, startar MySQL och appen
+docker/bygg-databas.sh        bygger databasen när imagen byggs
+docker/java-flaggor           JVM-flaggorna, lika när startcachen spelas in och när appen körs
 docker/00-anvandare.sh        initdb: appens användare får rättigheter på båda databaserna
 docker/mysql-liten.cnf        MySQL-inställningar för 512 MB
 docker-compose.yml            kör containern lokalt

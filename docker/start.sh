@@ -1,8 +1,8 @@
 #!/bin/bash
 # Startar MySQL och appen i samma container.
 #
-# Lösenorden slumpas vid varje start och finns bara i containerns minne: databasen byggs om
-# från SQL-skripten varje gång, så det finns inget att logga in på i efterhand.
+# Databasen ligger färdigbyggd i imagen (docker/bygg-databas.sh) och kopieras fram vid varje start,
+# så att alla börjar från SQL-skripten. Lösenorden slumpas vid varje start och finns bara i containern.
 set -euo pipefail
 
 slump() { head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9'; }
@@ -17,21 +17,30 @@ printf '[client]\nuser=%s\npassword=%s\nhost=127.0.0.1\n' "$MYSQL_USER" "$MYSQL_
 chmod 600 /root/.my.cnf
 
 # mysql-imagen gör /var/lib/mysql till en volym, och docker compose behåller den när containern
-# byggs om. Då hoppar entrypointen över initieringen och de nya lösenorden passar inte. Töm den,
-# så att databasen alltid byggs från SQL-skripten.
+# byggs om. Töm den, så att databasen alltid börjar om från mallen.
 find /var/lib/mysql -mindepth 1 -delete
+cp -a /opt/mysql-mall/. /var/lib/mysql/
 
-# 1. MySQL via den officiella entrypointen (initdb-skripten körs innan servern tar emot anslutningar)
-docker-entrypoint.sh mysqld &
+# MySQL kör filen innan den tar emot anslutningar: bygglösenorden gäller aldrig i drift.
+nya_losenord=/run/nya-losenord.sql
+( umask 077; cat > "$nya_losenord" <<SQL
+ALTER USER 'root'@'localhost' IDENTIFIED BY '$MYSQL_ROOT_PASSWORD';
+ALTER USER 'root'@'%' IDENTIFIED BY '$MYSQL_ROOT_PASSWORD';
+ALTER USER '$MYSQL_USER'@'%' IDENTIFIED BY '$MYSQL_PASSWORD';
+SQL
+)
+chown mysql:mysql "$nya_losenord"
+
+# 1. MySQL via den officiella entrypointen. Databasen finns redan, så den startar direkt.
+docker-entrypoint.sh mysqld --init-file="$nya_losenord" &
 mysql_pid=$!
 
 # 2. Appen startar direkt. Den väntar inte på databasen: sidorna visar "databasen startar"
 #    tills MySQL svarar, och Render ser en öppen port i tid.
 #    Appen kör som användaren mysql, inte root (gosu följer med mysql-imagen).
-gosu mysql java -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Xss512k \
-     -Xmx200m -XX:MaxMetaspaceSize=128m -XX:ReservedCodeCacheSize=32m \
-     -Duser.timezone=Europe/Stockholm \
-     -jar /app/app.jar &
+#    app.aot är Javas startcache, inspelad när imagen byggdes. Flaggorna ligger i java-flaggor,
+#    för cachen gäller bara om appen startas med samma flaggor som vid inspelningen.
+gosu mysql java @/app/java-flaggor -XX:AOTCache=/app/app.aot -jar /app/app.jar &
 java_pid=$!
 
 # Stoppa båda när containern stoppas
