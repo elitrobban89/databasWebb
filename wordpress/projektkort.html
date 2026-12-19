@@ -5,7 +5,10 @@
      Senare samma dag: spelfönstret i Fångdjupet-kortet ser ut som webbspelets meny (karta, ikoner, gul strid, guldfråga).
      Uppdaterad 2026-12-09: Databaser tillagt sist som andra utvalda kortet (.pj-db, blått Docker-tema med ett
      mysql-fönster i stället för spelterminalen). Källa: databasWebb/wordpress/projektkort.html.
-     Behöver klistras in i WP. -->
+     Uppdaterad 2026-12-18: Dokumentläsaren tillagd sist som tredje utvalda kortet (.pj-doc, grönt tema i sidans
+     färger med ett sökfönster: frågan, Samma ord och Samma betydelse med poängmätare, och cachestatus).
+     Uppdaterad 2026-12-19: Groq AI tillagt i Dokumentläsarens kort (texten, märket, taggarna och svaret i sökfönstret).
+     Inklistrad i WP 2026-12-19. -->
 <style>
   .pj-wrap {
     max-width: 1100px;
@@ -249,6 +252,49 @@
   .pj-sql .v { color: #fff; }
   .pj-sql .n { color: #ffd65a; }
 
+  /* ---- Dokumentläsaren: utvalt kort i sidans gröna färger, med ett sökfönster ---- */
+  .pj-doc {
+    background: linear-gradient(120deg, #06231a 0%, #014932 48%, #12392f 100%);
+    box-shadow: 0 8px 40px rgba(52,211,153,0.22), 0 2px 8px rgba(0,0,0,0.18);
+    border-color: rgba(110,231,183,0.32);
+  }
+  .pj-doc:hover { box-shadow: 0 16px 56px rgba(52,211,153,0.34), 0 4px 12px rgba(0,0,0,0.22); }
+  .pj-doc::before { background: radial-gradient(circle, rgba(52,211,153,0.28) 0%, transparent 70%); }
+  .pj-doc::after  { background: radial-gradient(circle, rgba(255,217,204,0.16) 0%, transparent 70%); }
+  .pj-doc .pj-icon { border-color: rgba(110,231,183,0.5); box-shadow: 0 0 32px rgba(52,211,153,0.28); }
+  .pj-doc .pj-label { color: #8ff0c4; }
+  .pj-doc .pj-new { background: #ffefea; color: #014932; }
+  .pj-doc .pj-tags span { color: #d1fae5; }
+  .pj-find { border-color: #1d3a30; background: #0b1512; }
+  .pj-find .bar { background: #0f1d18; border-bottom-color: #1d3a30; }
+  .pj-find .bar i:first-child { background: #34d399; }
+  .pj-find .q { display: flex; align-items: center; gap: 7px; padding: 6px 10px; margin-bottom: 10px;
+                border: 1px solid #2a5244; border-radius: 999px; background: #102019; color: #fff; white-space: nowrap; }
+  .pj-find .q svg { flex-shrink: 0; color: #6ee7b7; }
+  .pj-find .q .c { background: #6ee7b7; }
+  .pj-find .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pj-find .h { font-weight: 700; margin-bottom: 4px; letter-spacing: 0.02em; }
+  .pj-find .ord .h { color: #ffd9cc; }
+  .pj-find .bet .h { color: #6ee7b7; }
+  .pj-find .hit { display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: 6px; margin-bottom: 5px; }
+  .pj-find .f { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pj-find .s { color: #8fa69c; }
+  .pj-find .m { grid-column: 1 / -1; height: 4px; margin-top: 2px; border-radius: 2px; background: #1d3a30; overflow: hidden; }
+  .pj-find .m i { display: block; height: 100%; border-radius: 2px; }
+  .pj-find .ord .m i { background: #ffd9cc; }
+  .pj-find .bet .m i { background: #34d399; }
+  .pj-find .cache { margin-top: 6px; display: inline-block; padding: 1px 8px; border-radius: 999px;
+                    background: rgba(52,211,153,0.12); border: 1px solid rgba(110,231,183,0.3); color: #a7f3d0; font-size: 0.64rem; }
+  .pj-find .ans { margin-bottom: 10px; padding: 8px 10px; border: 1px solid rgba(110,231,183,0.3); border-radius: 8px;
+                  background: rgba(52,211,153,0.08); color: #e6f4ee; }
+  .pj-find .ans b { color: #fff; }
+  .pj-find .who { color: #6ee7b7; font-weight: 700; margin-bottom: 2px; }
+  .pj-find .src { padding: 0 5px; border-radius: 4px; background: rgba(110,231,183,0.2); color: #a7f3d0; font-size: 0.62rem; font-weight: 700; }
+  .pj-find .who::before, .pj-ai::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px;
+                  border-radius: 50%; background: #22c55e; vertical-align: 0.08em; animation: pj-live 1.8s ease-out infinite; }
+  @keyframes pj-live { from { box-shadow: 0 0 0 0 rgba(34,197,94,0.6); } to { box-shadow: 0 0 0 7px rgba(34,197,94,0); } }
+  @media (prefers-reduced-motion: reduce) { .pj-find .c, .pj-find .who::before, .pj-ai::before { animation: none; } }
+
   @media (max-width: 860px) {
     .pj-term { display: none; }
   }
@@ -438,6 +484,53 @@
 <span class="t">|</span> <span class="v">Oljebyte</span>      <span class="t">|</span>      <span class="n">1</span> <span class="t">|</span>
 <span class="t">|</span> <span class="v">Basservice</span>    <span class="t">|</span>      <span class="n">1</span> <span class="t">|</span>
 <span class="t">+---------------+--------+</span><span class="c"></span></div>
+    </div>
+    <div class="pj-arrow">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:#fff"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
+    </div>
+  </a>
+
+  <a class="pj-card pj-feature pj-doc" href="https://elitrobban.se/dokumentlasaren/">
+    <div class="pj-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="dl-glas" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#a7f3d0"></stop>
+            <stop offset="1" stop-color="#10b981"></stop>
+          </linearGradient>
+        </defs>
+        <path d="M14 8h24l12 12v34a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z" fill="#ffefea" fill-opacity="0.1" stroke="#ffefea" stroke-opacity="0.85" stroke-width="2.6" stroke-linejoin="round"></path>
+        <path d="M38 8v12h12" fill="none" stroke="#ffefea" stroke-opacity="0.85" stroke-width="2.6" stroke-linejoin="round"></path>
+        <path d="M19 26h16M19 33h11M19 40h7" stroke="#ffd9cc" stroke-width="2.6" stroke-linecap="round"></path>
+        <circle cx="39" cy="40" r="9" fill="#0b1512" fill-opacity="0.65" stroke="url(#dl-glas)" stroke-width="4"></circle>
+        <path d="M45.5 46.5l8 8" stroke="url(#dl-glas)" stroke-width="5" stroke-linecap="round"></path>
+      </svg>
+    </div>
+    <div class="pj-body">
+      <div class="pj-label">Mitt projekt <span class="pj-new pj-ai">Groq AI svarar</span></div>
+      <div class="pj-title">Dokumentläsaren</div>
+      <div class="pj-desc">Ställ en fråga, så skriver Groq AI ett utförligt svar med källor ur dokumenten. Under svaret syns sökningen på två sätt: på orden du skriver och på vad du menar.</div>
+      <div class="pj-tags"><span>Java 27</span><span>Spring Boot</span><span>MongoDB Atlas</span><span>Voyage AI</span><span>Groq AI</span><span>Redis</span><span>Vektorsökning</span></div>
+    </div>
+<div class="pj-term pj-find" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i><b>dokumentläsaren · fråga</b></div>
+      <div class="in">
+        <div class="q"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>vilken bil passar en stor familj<span class="c"></span></div>
+        <div class="ans"><div class="who">Groq AI svarar</div>Välj <b>Volvo V70</b>: en stor kombi med mycket bagageutrymme och bra dragvikt. <span class="src">1</span></div>
+        <div class="cols">
+          <div class="ord">
+            <div class="h">Samma ord</div>
+            <div class="hit"><span class="f">volvo-240.pdf</span><span class="s">2,29</span><span class="m"><i style="width:100%"></i></span></div>
+            <div class="hit"><span class="f">volvo-v70.md</span><span class="s">2,15</span><span class="m"><i style="width:94%"></i></span></div>
+          </div>
+          <div class="bet">
+            <div class="h">Samma betydelse</div>
+            <div class="hit"><span class="f">volvo-v70.md</span><span class="s">0,741</span><span class="m"><i style="width:74%"></i></span></div>
+            <div class="hit"><span class="f">kia-niro.md</span><span class="s">0,714</span><span class="m"><i style="width:71%"></i></span></div>
+          </div>
+        </div>
+        <div class="cache">⚡ Från cache · 4:46 kvar</div>
+      </div>
     </div>
     <div class="pj-arrow">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:#fff"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
