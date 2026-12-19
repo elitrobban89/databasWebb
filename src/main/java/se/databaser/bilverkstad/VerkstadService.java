@@ -84,13 +84,12 @@ public class VerkstadService {
         if (bil.getTider().contains(tid)) {
             throw new Regelbrott(vem + " är redan bokad på " + tid.getRubrik() + ".");
         }
-        String tjanst = tid.getNamn().toLowerCase();
-        if (bil.getModell().isEl() && tjanst.contains("olj")) {
-            throw new Regelbrott(vem + " är en elbil och har ingen motorolja att byta.");
-        }
-        if (!bil.getModell().isEl() && tjanst.contains("elbil")) {
-            throw new Regelbrott("Elbilsservice är bara för elbilar, och " + vem + " går på "
-                    + bil.getModell().getDrivmedelText().toLowerCase() + ".");
+        // Listan i sidan visar bara bilar som passar. Kontrollen finns kvar för anrop vid sidan av den.
+        if (!tid.passar(bil)) {
+            throw new Regelbrott(bil.getModell().isEl()
+                    ? vem + " är en elbil och har ingen motorolja att byta. Boka elbilsservice i stället."
+                    : tid.getNamn() + " är bara för elbilar, och " + vem + " är en "
+                            + bil.getModell().getDrivmedelText().toLowerCase() + "bil.");
         }
         long bokade = em.createQuery(
                         "SELECT COUNT(b) FROM Bil b JOIN b.tider t WHERE t.id = :tidId", Long.class)

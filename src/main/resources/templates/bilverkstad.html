@@ -25,7 +25,7 @@
       <li>Skapa en tid med <b>0</b> platser eller pris <b>-100</b> → <code>CHECK</code></li>
       <li>Ta bort en tid som har bokningar → <code>FOREIGN KEY</code></li>
       <li>Ta bort Sofias V90 <b>KLR42V</b>, som har servicehistorik → <code>FOREIGN KEY</code></li>
-      <li>Boka oljebyte för elbilen <b>ELX60E</b> → appen stoppar det</li>
+      <li>Leta efter elbilen <b>ELX60E</b> under <b>Välj bil</b>: den finns på tisdagens elbilsservice men inte på måndagens oljebyte → appen visar bara bilar som tjänsten passar</li>
     </ul>
   </details>
 
@@ -93,13 +93,15 @@
             <input type="hidden" name="dag" th:value="${dag}">
             <select name="regnr" required aria-label="Bil">
               <option value="" disabled selected>Välj bil …</option>
-              <optgroup th:each="a : ${agare}" th:unless="${a.bilar.isEmpty()}" th:label="${a.namn}">
-                <option th:each="b : ${a.bilar}" th:value="${b.regnr}"
+              <optgroup th:each="a : ${agare}" th:unless="${t.passande(a.bilar).isEmpty()}" th:label="${a.namn}">
+                <option th:each="b : ${t.passande(a.bilar)}" th:value="${b.regnr}"
                         th:text="${b.regnr} + ' · ' + ${b.modell.modell} + ' ' + ${b.modell.motorbeteckning} + ' – ' + ${@prislista.kr(@prislista.pris(t, b))}">KLR42V · V90 T4 – 1 800 kr</option>
               </optgroup>
             </select>
             <button type="submit">Boka</button>
           </form>
+          <p class="liten" th:if="${t.baraElbilar and !t.fullbokad}">⚡ Bara elbilar kan bokas.</p>
+          <p class="liten" th:if="${t.baraMotorolja and !t.fullbokad}">🛢️ Oljebyte ingår, så elbilar kan inte bokas.</p>
         </article>
       </div>
       <div class="kort" th:if="${tider.isEmpty()}">

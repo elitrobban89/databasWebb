@@ -78,6 +78,26 @@ public class Verkstadstid {
                 .toList();
     }
 
+    /** Elbilsservice är bara för elbilar. */
+    public boolean isBaraElbilar() { return namn.toLowerCase().contains("elbil"); }
+
+    /** Oljebyte, och de två servicetyperna där oljebyte ingår, kräver en förbränningsmotor. */
+    public boolean isBaraMotorolja() {
+        String tjanst = namn.toLowerCase();
+        return !isBaraElbilar() && (tjanst.contains("olj") || tjanst.contains("basservice")
+                || tjanst.contains("underhållsservice"));
+    }
+
+    /** Passar tjänsten bilen? Hybrider och laddhybrider har motorolja och räknas inte som elbilar. */
+    public boolean passar(Bil bil) {
+        return bil.getModell().isEl() ? !isBaraMotorolja() : !isBaraElbilar();
+    }
+
+    /** Bilarna som kan väljas i bokningslistan. */
+    public List<Bil> passande(List<Bil> alla) {
+        return alla.stream().filter(this::passar).toList();
+    }
+
     public String getRubrik() {
         return namn + ", " + Veckodagar.visning(veckodag) + " " + starttid;
     }

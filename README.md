@@ -41,6 +41,7 @@ docker exec -it databaswebb mysql bilverkstad   # SQL-prompt mot databasen i con
 **🔧 Bilverkstaden** (`bilverkstad`): mekaniker, verkstadstider, ägare och bilar. Det är bilen som bokas: kopplingstabellen `bokning` har (`regnr`, `tid_id`) och sköts med `@ManyToMany` + `@JoinTable` från `Bil`. I inlämningen bokades ägaren; webbversionen ändrar det så att schemat kan visa bilmodell och regnummer, och `verkstadstid` har fått ett grundpris.
 - veckoschema per dag (`findByVeckodag` med JPQL) med beläggning bokade/`max_bilar`
 - boka in och avboka bilar, med pris per bil: grundpris × storlek × drivmedel (`Prislista`)
+- listan över bilar visar bara dem som tjänsten passar (`Verkstadstid.passar`): elbilsservice är bara för elbilar, och oljebyte, basservice och underhållsservice bara för bilar med förbränningsmotor. Hybrider och laddhybrider räknas dit
 - registrera bil, ny ägare, ny verkstadstid, ta bort tid, bil eller ägare
 - de fem SQL-frågorna från inlämningen körs live: WHERE/ORDER BY, JOIN, GROUP BY, LEFT JOIN, antal bokningar per tid, plus en sjätte: vem har bokat vad (JOIN över fem tabeller)
 
@@ -59,7 +60,7 @@ docker exec -it databaswebb mysql bilverkstad   # SQL-prompt mot databasen i con
 | verkstadstid med 0 platser eller negativt pris, besök med negativ avgift | `CHECK` (3819) |
 | ta bort en tid med bokningar, en ägare med bil, en bil med servicehistorik | `FOREIGN KEY` (1451) |
 | för lång text | `VARCHAR` (1406) |
-| boka en full tid, oljebyte på en elbil, elbilsservice på en bensinbil | appen själv |
+| boka en full tid, oljebyte, basservice eller underhållsservice på en elbil, elbilsservice på en bil som inte är en elbil | appen själv |
 
 ## Teknik
 
