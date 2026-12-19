@@ -2,6 +2,7 @@
 <html lang="sv" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('Start')}"></head>
 <body>
+<script th:src="@{/splash.js}"></script>
 <div class="sida">
   <header th:replace="~{fragments :: topp}"></header>
   <th:block th:replace="~{fragments :: meddelanden}"></th:block>

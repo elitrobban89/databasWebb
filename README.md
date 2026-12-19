@@ -35,6 +35,8 @@ docker exec -it databaswebb mysql bilverkstad   # SQL-prompt mot databasen i con
 
 ## Vad appen kan
 
+**Uppstartsskärmen** (`splash.js`) visas en gång per flik på startsidan: Docker-valen bär de två databaserna, och raderna visar Java-, Spring Boot-, Hibernate- och MySQL-versionen samt antal rader och tabeller. Allt läses live ur `GET /api/system`. Visa den igen med `?splash=1`.
+
 **🔧 Bilverkstaden** (`bilverkstad`): mekaniker, verkstadstider, ägare och bilar. Det är bilen som bokas: kopplingstabellen `bokning` har (`regnr`, `tid_id`) och sköts med `@ManyToMany` + `@JoinTable` från `Bil`. I inlämningen bokades ägaren; webbversionen ändrar det så att schemat kan visa bilmodell och regnummer, och `verkstadstid` har fått ett grundpris.
 - veckoschema per dag (`findByVeckodag` med JPQL) med beläggning bokade/`max_bilar`
 - boka in och avboka bilar, med pris per bil: grundpris × storlek × drivmedel (`Prislista`)
@@ -64,7 +66,7 @@ docker exec -it databaswebb mysql bilverkstad   # SQL-prompt mot databasen i con
 |---|---|
 | Databas | MySQL 9.7 LTS i Docker (officiella `mysql`-imagen) |
 | Språk | Java 27 |
-| Ramverk | Spring Boot 4.2 (Web MVC, Data JPA), Thymeleaf |
+| Ramverk | Spring Boot 4.2.1 (Web MVC, Data JPA), Thymeleaf |
 | ORM | JPA med Hibernate (`EntityManager`, JPQL), JDBC för SQL-frågorna |
 | Drift | Render, Docker-tjänst (`render.yaml`), visas i en iframe på elitrobban.se |
 
@@ -81,7 +83,8 @@ src/main/resources/db/        01-bilverkstad.sql (create.sql från Inl 3), 02-ve
 src/main/java/se/databaser/
   bilverkstad/                Mekaniker, Verkstadstid, Agare, VerkstadService, BilverkstadController
   vetclinic/                  Owner, Pet, Species, Visit, KlinikService, KlinikController
-  system/                     SQL-körning, felöversättning, återställning, Docker-panelen, säkerhetshuvuden
+  system/                     SQL-körning, felöversättning, återställning, Docker-panelen, säkerhetshuvuden, /api/system
+src/main/resources/static/splash.js  uppstartsskärmen
 wordpress/databaser-sida.html Anpassad HTML-block för elitrobban.se/databasprojekt
 ```
 
