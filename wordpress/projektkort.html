@@ -8,174 +8,114 @@
      Uppdaterad 2026-12-18: Dokumentläsaren tillagd sist som tredje utvalda kortet (.pj-doc, grönt tema i sidans
      färger med ett sökfönster: frågan, Samma ord och Samma betydelse med poängmätare, och cachestatus).
      Uppdaterad 2026-12-19: Groq AI tillagt i Dokumentläsarens kort (texten, märket, taggarna och svaret i sökfönstret).
-     Inklistrad i WP 2026-12-19. -->
+     Inklistrad i WP 2026-12-19. 
+     Uppdaterad 2026-12-20: korten i 3D (tjocka plattor som lutar efter pekaren) och märken för den viktigaste tekniken
+     i varje projekt, läst ur projektens egen kod. Docker står bara på Databaser och Dokumentläsaren. Nytt: ett litet skript sist.
+     Klistras in i WP som ett anpassat HTML-block. -->
 <style>
-  .pj-wrap {
-    max-width: 1100px;
-    margin: 40px auto 16px;
-    padding: 0 8px;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
+  .pj-wrap { max-width: 1100px; margin: 40px auto 24px; padding: 0 8px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+             display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
+  @media (max-width: 900px) {
+    .is-layout-flex:has(.pj-wrap) { flex-direction: column !important; flex-wrap: wrap !important; align-items: stretch !important; }
+    .pj-wrap { margin: 20px 0 !important; padding: 0 !important; width: 100% !important; box-sizing: border-box !important; }
   }
 
-  @media (max-width: 580px) {
-    .pj-wrap { grid-template-columns: 1fr; }
-  }
+  /* ---- Kortet: en tjock platta som lutar efter pekaren. --ac är kortets färg, --rx/--ry lutningen,
+          --mx/--my var ljuset faller. Skriptet sist sätter dem; utan skript ligger plattan plant. ---- */
+  .pj-card { --ac: #818cf8; --kant: color-mix(in srgb, var(--ac) 42%, #070a18); --rx: 0deg; --ry: 0deg; --mx: 85%; --my: -10%;
+    position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 24px; padding: 28px 26px; border-radius: 22px; text-decoration: none; cursor: pointer;
+    background: radial-gradient(340px circle at var(--mx) var(--my), color-mix(in srgb, var(--ac) 46%, transparent), transparent 72%),
+                linear-gradient(150deg, color-mix(in srgb, var(--ac) 30%, #0c1024), #0c1024 58%, color-mix(in srgb, var(--ac) 20%, #0c1024));
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.24), inset 0 0 0 1px color-mix(in srgb, var(--ac) 34%, transparent),
+                0 9px 0 var(--kant), 0 26px 40px -16px color-mix(in srgb, var(--ac) 55%, #000);
+    transform-style: preserve-3d; transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.45s cubic-bezier(0.22,1,0.36,1), box-shadow 0.3s; }
+  .pj-card:hover, .pj-card:focus-visible { transform: perspective(1100px) translateY(-5px) rotateX(var(--rx)) rotateY(var(--ry));
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.36), inset 0 0 0 1px color-mix(in srgb, var(--ac) 70%, transparent),
+                0 13px 0 var(--kant), 0 38px 56px -16px color-mix(in srgb, var(--ac) 75%, #000); }
+  .pj-card:active { transform: perspective(1100px) translateY(5px); box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.24), 0 4px 0 var(--kant), 0 14px 22px -12px #000; }
+  .pj-card:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+  .pj-card.pj-foljer { transition: transform 0.12s linear, box-shadow 0.3s; }
+  .pj-violett { --ac: #8b5cf6; } .pj-cyan { --ac: #06b6d4; } .pj-orange { --ac: #f97316; } .pj-himmel { --ac: #38a3f5; }
+  .pj-rosa { --ac: #ec4899; } .pj-gul { --ac: #eab308; } .pj-smaragd { --ac: #10b981; } .pj-indigo { --ac: #6366f1; }
 
-  @media (max-width: 700px) {
-    .is-layout-flex:has(.pj-wrap) {
-      flex-direction: column !important;
-      flex-wrap: wrap !important;
-      align-items: stretch !important;
-    }
-    .pj-wrap {
-      margin: 20px 0 !important;
-      padding: 0 !important;
-      width: 100% !important;
-      box-sizing: border-box !important;
-    }
-  }
+  /* Ikonen: en app-platta med tjocklek, vriden i rummet */
+  .pj-icon { flex-shrink: 0; width: 70px; height: 70px; border-radius: 19px; display: flex; align-items: center; justify-content: center; font-size: 2.1rem; line-height: 1;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--ac) 72%, #fff), var(--ac) 45%, color-mix(in srgb, var(--ac) 62%, #070a18));
+    box-shadow: inset 0 2px 1px rgba(255,255,255,0.5), 1px 1px 0 var(--kant), 2px 2px 0 var(--kant), 3px 3px 0 var(--kant), 4px 4px 0 var(--kant), 5px 5px 0 var(--kant), 6px 6px 0 var(--kant), 14px 18px 22px -4px rgba(0,0,0,0.55);
+    transform: translateZ(44px) perspective(420px) rotateX(16deg) rotateY(-20deg); transition: transform 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+  .pj-icon span { display: flex; filter: drop-shadow(0 4px 3px rgba(0,0,0,0.4)); animation: pj-svav 4.5s ease-in-out infinite; }
+  .pj-card:hover .pj-icon { transform: translateZ(52px) perspective(420px) rotateX(-6deg) rotateY(14deg) scale(1.05); }
+  @keyframes pj-svav { 50% { transform: translateY(-4px); } }
 
-  .pj-card {
-    position: relative;
-    overflow: hidden;
-    border-radius: 20px;
-    padding: 36px 32px;
-    background: linear-gradient(135deg, #1e2a4a 0%, #2d1f5e 50%, #1a2a4a 100%);
-    box-shadow: 0 8px 40px rgba(99,102,241,0.25), 0 2px 8px rgba(0,0,0,0.15);
-    display: flex;
-    align-items: center;
-    gap: 28px;
-    text-decoration: none;
-    transition: transform 0.3s cubic-bezier(0.22,1,0.36,1), box-shadow 0.3s;
-    cursor: pointer;
-  }
-  .pj-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 16px 56px rgba(99,102,241,0.38), 0 4px 12px rgba(0,0,0,0.2);
-  }
+  .pj-body { flex: 1; min-width: 0; transition: transform 0.45s cubic-bezier(0.22,1,0.36,1); }
+  .pj-card:hover .pj-body { transform: translateZ(26px); }
+  .pj-label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em;
+              color: color-mix(in srgb, var(--ac) 45%, #fff); }
+  .pj-title { margin-bottom: 6px; font-size: 1.28rem; font-weight: 800; line-height: 1.2; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.45); }
+  .pj-desc { font-size: 0.86rem; line-height: 1.5; color: rgba(255,255,255,0.76); }
+  .pj-arrow { flex-shrink: 0; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff;
+    background: linear-gradient(160deg, rgba(255,255,255,0.26), rgba(255,255,255,0.08)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 4px 0 rgba(0,0,0,0.35);
+    transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), background 0.2s; }
+  .pj-card:hover .pj-arrow { background: var(--ac); transform: translateZ(44px) translateX(4px); }
 
-  .pj-card::before {
-    content: '';
-    position: absolute;
-    top: -40%; right: -10%;
-    width: 280px; height: 280px;
-    background: radial-gradient(circle, rgba(99,102,241,0.35) 0%, transparent 70%);
-    pointer-events: none;
-  }
-  .pj-card::after {
-    content: '';
-    position: absolute;
-    bottom: -30%; left: 20%;
-    width: 200px; height: 200px;
-    background: radial-gradient(circle, rgba(59,130,246,0.2) 0%, transparent 70%);
-    pointer-events: none;
-  }
+  /* ---- Märkena: projektets viktigaste teknik ---- */
+  .pj-tek { display: flex; flex-wrap: wrap; gap: 9px 8px; margin-top: 14px; }
+  .pj-m { --m: #94a3b8; position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 6px; height: 27px; padding: 0 11px 0 8px; border-radius: 99px; color: #fff; font-size: 0.74rem; line-height: 1; white-space: nowrap;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--m) 62%, #0b1020), color-mix(in srgb, var(--m) 30%, #0b1020));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 0 0 1px color-mix(in srgb, var(--m) 75%, transparent), 0 3px 0 color-mix(in srgb, var(--m) 30%, #05070f), 0 8px 14px -6px color-mix(in srgb, var(--m) 70%, #000); }
+  .pj-m b { font-weight: 800; letter-spacing: 0.01em; }
+  .pj-m svg { width: 16px; height: 16px; overflow: visible; }
+  /* Groq: ljuset springer runt kanten och ett sken sveper över texten */
+  .pj-groq { --m: #f55036; overflow: hidden; background: #f55036; box-shadow: 0 3px 0 #6d1c0e, 0 0 18px -2px rgba(245,80,54,0.75); }
+  .pj-groq::before { content: ''; position: absolute; z-index: -2; left: 50%; top: 50%; width: 160px; height: 160px; margin: -80px 0 0 -80px;
+    background: conic-gradient(#f55036 0 18%, #ffd9a8 26%, #fff 30%, #ffd9a8 34%, #f55036 42% 68%, #ffb03a 80%, #f55036 90%); animation: pj-snurr 2.6s linear infinite; }
+  .pj-groq::after { content: ''; position: absolute; z-index: -1; inset: 2px; border-radius: 99px; background: linear-gradient(180deg, #5a1a0d, #240a05); }
+  .pj-groq svg { fill: #ffb03a; filter: drop-shadow(0 0 5px #f55036); animation: pj-blixt 2.6s ease-in-out infinite; }
+  .pj-groq b { background: linear-gradient(100deg, #ffd3c4 0 38%, #fff 50%, #ffd3c4 62%) 100% 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: pj-sken 2.6s linear infinite; }
+  @keyframes pj-snurr { to { transform: rotate(360deg); } }
+  @keyframes pj-blixt { 0%, 100% { transform: scale(1); } 45% { transform: scale(1); } 52% { transform: scale(1.3) rotate(-8deg); } 60% { transform: scale(1); } }
+  @keyframes pj-sken { from { background-position: 100% 0; } to { background-position: -30% 0; } }
+  /* Chatbot: prickarna skriver */
+  .pj-bot { --m: #22b8f0; }
+  .pj-bot path { fill: #e6f8ff; }
+  .pj-bot circle { fill: #0a6d99; animation: pj-skriv 1.4s ease-in-out infinite; }
+  .pj-bot circle:nth-of-type(2) { animation-delay: 0.18s; } .pj-bot circle:nth-of-type(3) { animation-delay: 0.36s; }
+  @keyframes pj-skriv { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-2.5px); } }
+  /* Vektordatabas: punkterna tänds i tur och ordning */
+  .pj-vek { --m: #a855f7; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 0 0 1px #c084fc, 0 3px 0 #3b1466, 0 0 18px -2px rgba(168,85,247,0.8); }
+  .pj-vek path { fill: none; stroke: #d8b4fe; stroke-width: 1.4; }
+  .pj-vek circle { fill: #fff; animation: pj-tand 2.4s ease-in-out infinite; }
+  .pj-vek circle:nth-of-type(2) { animation-delay: 0.3s; } .pj-vek circle:nth-of-type(3) { animation-delay: 0.6s; } .pj-vek circle:nth-of-type(4) { animation-delay: 0.9s; }
+  @keyframes pj-tand { 0%, 100% { opacity: 0.45; } 35% { opacity: 1; } }
+  /* Tekniken: en färg per teknik. .fyll är ikonens kropp, .str linjerna i den */
+  .pj-m .fyll { fill: color-mix(in srgb, var(--m) 38%, #fff); } .pj-m .ljus { fill: #fff; }
+  .pj-m .str { fill: none; stroke: color-mix(in srgb, var(--m) 62%, #070a18); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pj-m .hal { fill: color-mix(in srgb, var(--m) 62%, #070a18); } .pj-m .sol { fill: #ffd65a; }
+  .pj-java { --m: #f0722e; } .pj-java .str { stroke: color-mix(in srgb, var(--m) 38%, #fff); }
+  .pj-java .anga { fill: none; stroke: #ffd9b8; stroke-width: 1.8; stroke-linecap: round; animation: pj-anga 2.8s ease-in-out infinite; }
+  @keyframes pj-anga { 0%, 100% { opacity: 0.25; transform: translateY(1.5px); } 50% { opacity: 1; transform: translateY(-1px); } }
+  .pj-spring { --m: #58b530; } .pj-spring svg { transform-origin: 20% 90%; animation: pj-gupp 3.6s ease-in-out infinite; }
+  .pj-pg { --m: #4a8fd0; } .pj-node { --m: #3fa34d; } .pj-js { --m: #d9b310; } .pj-karta { --m: #2fb39a; } .pj-meteo { --m: #4aa8e8; }
+  .pj-trafik { --m: #e0445c; } .pj-fx { --m: #5b8def; } .pj-swing { --m: #8a7cf0; } .pj-junit { --m: #2fae6b; } .pj-cli { --m: #7f8ea3; }
+  /* Docker: valen guppar */
+  .pj-dock { --m: #2496ed; }
+  .pj-dock .v { fill: #e0f2ff; } .pj-dock .l { fill: #7cc9ff; }
+  .pj-dock svg { animation: pj-gupp 3.2s ease-in-out infinite; }
+  @keyframes pj-gupp { 0%, 100% { transform: translateY(1px) rotate(-5deg); } 50% { transform: translateY(-2px) rotate(5deg); } }
 
-  .pj-icon {
-    flex-shrink: 0;
-    width: 64px; height: 64px;
-    background: rgba(255,255,255,0.1);
-    border: 1.5px solid rgba(255,255,255,0.15);
-    border-radius: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2rem;
-    backdrop-filter: blur(8px);
-    transition: transform 0.3s;
-  }
-  .pj-card:hover .pj-icon { transform: scale(1.1) rotate(-5deg); }
-
-  .pj-body { flex: 1; min-width: 0; }
-  .pj-label {
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: rgba(165,180,252,0.9);
-    margin-bottom: 6px;
-  }
-  .pj-title {
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: #fff;
-    margin-bottom: 6px;
-    line-height: 1.2;
-  }
-  .pj-desc {
-    font-size: 0.85rem;
-    color: rgba(255,255,255,0.6);
-    line-height: 1.5;
-  }
-
-  .pj-arrow {
-    flex-shrink: 0;
-    width: 44px; height: 44px;
-    background: rgba(255,255,255,0.12);
-    border: 1.5px solid rgba(255,255,255,0.2);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.2s, transform 0.3s;
-  }
-  .pj-card:hover .pj-arrow {
-    background: rgba(255,255,255,0.22);
-    transform: translateX(4px);
-  }
-
-  /* ---- Fångdjupet: utvalt kort över hela bredden ---- */
-  .pj-feature {
-    grid-column: 1 / -1;
-    padding: 34px 32px;
-    background: linear-gradient(120deg, #161a2b 0%, #2a1f4e 45%, #3b2716 100%);
-    box-shadow: 0 8px 40px rgba(233,178,94,0.22), 0 2px 8px rgba(0,0,0,0.18);
-    border: 1px solid rgba(233,178,94,0.28);
-  }
-  .pj-feature:hover {
-    box-shadow: 0 16px 56px rgba(233,178,94,0.34), 0 4px 12px rgba(0,0,0,0.22);
-  }
-  .pj-feature::before {
-    top: -50%; right: auto; left: -6%;
-    width: 340px; height: 340px;
-    background: radial-gradient(circle, rgba(233,178,94,0.30) 0%, transparent 70%);
-  }
-  .pj-feature::after {
-    bottom: -45%; left: auto; right: 18%;
-    width: 300px; height: 300px;
-    background: radial-gradient(circle, rgba(99,102,241,0.30) 0%, transparent 70%);
-  }
-  .pj-feature .pj-icon {
-    width: 88px; height: 88px;
-    border-radius: 22px;
-    background: rgba(13,16,20,0.55);
-    border-color: rgba(233,178,94,0.45);
-    box-shadow: 0 0 32px rgba(233,178,94,0.25);
-  }
-  .pj-feature .pj-label { color: #f2c472; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .pj-new {
-    font-size: 0.62rem;
-    letter-spacing: 0.12em;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: #e9b25e;
-    color: #1a1206;
-  }
-  .pj-feature .pj-title { font-size: 1.6rem; letter-spacing: 0.02em; }
-  .pj-feature .pj-desc { color: rgba(255,255,255,0.7); max-width: 46ch; }
+  /* ---- De breda korten ---- */
+  .pj-feature { --ac: #e9a23b; grid-column: 1 / -1; padding: 34px 32px; gap: 30px; }
+  .pj-db { --ac: #2496ed; }
+  .pj-doc { --ac: #10b981; }
+  .pj-feature .pj-icon { width: 92px; height: 92px; border-radius: 25px; font-size: 2.9rem;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--ac) 46%, #0c1024), color-mix(in srgb, var(--ac) 16%, #0c1024)); }
+  .pj-feature .pj-title { font-size: 1.65rem; letter-spacing: 0.01em; }
+  .pj-feature .pj-desc { max-width: 48ch; }
+  .pj-new { padding: 3px 9px; border-radius: 99px; background: color-mix(in srgb, var(--ac) 70%, #fff); color: #0b1020; font-size: 0.64rem; letter-spacing: 0.08em; }
   .pj-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-  .pj-tags span {
-    font-size: 0.7rem;
-    font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 999px;
-    color: #c7d2fe;
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.14);
-  }
+  .pj-tags span { padding: 3px 10px; border-radius: 99px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: rgba(255,255,255,0.84); font-size: 0.7rem; font-weight: 600; }
+
   /* Spelfönstret i kortet: samma meny som i webbspelet – kartan, rumsrubriken, menyval med ikoner och guldfrågan */
   .pj-term {
     position: relative;
@@ -228,20 +168,7 @@
   @media (prefers-reduced-motion: reduce) {
     .pj-term .c, .pj-term .opt.hl, .pj-term .ask, .pj-term .node.at { animation: none; }
   }
-  .pj-body, .pj-icon, .pj-arrow { position: relative; z-index: 1; }
 
-  /* ---- Databaser: utvalt kort i blått Docker-tema, med ett mysql-fönster ---- */
-  .pj-db {
-    background: linear-gradient(120deg, #0c1a33 0%, #1e2a5a 45%, #0f3a5f 100%);
-    box-shadow: 0 8px 40px rgba(36,150,237,0.24), 0 2px 8px rgba(0,0,0,0.18);
-    border-color: rgba(36,150,237,0.35);
-  }
-  .pj-db:hover { box-shadow: 0 16px 56px rgba(36,150,237,0.36), 0 4px 12px rgba(0,0,0,0.22); }
-  .pj-db::before { background: radial-gradient(circle, rgba(36,150,237,0.30) 0%, transparent 70%); }
-  .pj-db::after  { background: radial-gradient(circle, rgba(99,102,241,0.30) 0%, transparent 70%); }
-  .pj-db .pj-icon { border-color: rgba(36,150,237,0.5); box-shadow: 0 0 32px rgba(36,150,237,0.3); font-size: 2.8rem; }
-  .pj-db .pj-label { color: #7cc4ff; }
-  .pj-db .pj-new { background: #2496ed; color: #fff; }
   .pj-sql { border-color: #1d3550; }
   .pj-sql .bar { background: #0f1724; border-bottom-color: #1d3550; }
   .pj-sql .bar i:first-child { background: #2496ed; }
@@ -252,19 +179,6 @@
   .pj-sql .v { color: #fff; }
   .pj-sql .n { color: #ffd65a; }
 
-  /* ---- Dokumentläsaren: utvalt kort i sidans gröna färger, med ett sökfönster ---- */
-  .pj-doc {
-    background: linear-gradient(120deg, #06231a 0%, #014932 48%, #12392f 100%);
-    box-shadow: 0 8px 40px rgba(52,211,153,0.22), 0 2px 8px rgba(0,0,0,0.18);
-    border-color: rgba(110,231,183,0.32);
-  }
-  .pj-doc:hover { box-shadow: 0 16px 56px rgba(52,211,153,0.34), 0 4px 12px rgba(0,0,0,0.22); }
-  .pj-doc::before { background: radial-gradient(circle, rgba(52,211,153,0.28) 0%, transparent 70%); }
-  .pj-doc::after  { background: radial-gradient(circle, rgba(255,217,204,0.16) 0%, transparent 70%); }
-  .pj-doc .pj-icon { border-color: rgba(110,231,183,0.5); box-shadow: 0 0 32px rgba(52,211,153,0.28); }
-  .pj-doc .pj-label { color: #8ff0c4; }
-  .pj-doc .pj-new { background: #ffefea; color: #014932; }
-  .pj-doc .pj-tags span { color: #d1fae5; }
   .pj-find { border-color: #1d3a30; background: #0b1512; }
   .pj-find .bar { background: #0f1d18; border-bottom-color: #1d3a30; }
   .pj-find .bar i:first-child { background: #34d399; }
@@ -290,127 +204,137 @@
   .pj-find .ans b { color: #fff; }
   .pj-find .who { color: #6ee7b7; font-weight: 700; margin-bottom: 2px; }
   .pj-find .src { padding: 0 5px; border-radius: 4px; background: rgba(110,231,183,0.2); color: #a7f3d0; font-size: 0.62rem; font-weight: 700; }
-  .pj-find .who::before, .pj-ai::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px;
-                  border-radius: 50%; background: #22c55e; vertical-align: 0.08em; animation: pj-live 1.8s ease-out infinite; }
+
+  /* Fönstren står snett i rummet och vänder sig mot dig när du pekar på kortet */
+  .pj-term { margin-right: 26px; transform: translateZ(74px) perspective(900px) rotateY(-13deg) rotateX(4deg) scale(0.88); transition: transform 0.6s cubic-bezier(0.22,1,0.36,1);
+             box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 2px 2px 0 var(--kant), 4px 4px 0 var(--kant), 6px 6px 0 var(--kant), 22px 26px 40px -10px rgba(0,0,0,0.65); }
+  .pj-card:hover .pj-term { transform: translateZ(74px) perspective(900px) scale(0.91); }
+  .pj-find .who::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #22c55e; vertical-align: 0.08em; animation: pj-live 1.8s ease-out infinite; }
   @keyframes pj-live { from { box-shadow: 0 0 0 0 rgba(34,197,94,0.6); } to { box-shadow: 0 0 0 7px rgba(34,197,94,0); } }
-  @media (prefers-reduced-motion: reduce) { .pj-find .c, .pj-find .who::before, .pj-ai::before { animation: none; } }
+  .pj-find .rymd { margin: 0 0 10px; border-radius: 8px; border: 1px solid rgba(192,132,252,0.4); background: radial-gradient(70% 120% at 45% 60%, rgba(168,85,247,0.3), transparent), #0c0a1c; }
+  .pj-find .rymd svg { display: block; width: 100%; height: auto; }
+  .pj-find .rymd .st { fill: #a5b4fc; opacity: 0.55; }
+  .pj-find .rymd text { fill: #f3e8ff; font-size: 9.5px; }
+  .pj-find .rymd .fr { fill: #ffb03a; } .pj-find .rymd .tr { fill: #34d399; }
+  .pj-find .rymd .puls { fill: none; stroke: #ffb03a; transform-origin: 118px 40px; animation: pj-puls 2.4s ease-out infinite; }
+  .pj-find .rymd .nara { fill: none; stroke: #c084fc; stroke-width: 1.4; stroke-dasharray: 4 4; animation: pj-linje 1.2s linear infinite; }
+  @keyframes pj-puls { from { transform: scale(1); opacity: 0.9; } to { transform: scale(5); opacity: 0; } }
+  @keyframes pj-linje { to { stroke-dashoffset: -8; } }
 
-  @media (max-width: 860px) {
-    .pj-term { display: none; }
-  }
+  /* Korten reser sig när man rullar ner till dem. Klasserna sätts av skriptet. */
+  .pj-card.pj-ligger { opacity: 0; transform: perspective(1100px) translateY(46px) rotateX(-24deg); }
+  .pj-card.pj-reser { transition: transform 0.9s cubic-bezier(0.22,1,0.36,1), opacity 0.6s; }
+  .pj-vila * , .pj-vila *::before, .pj-vila *::after { animation-play-state: paused !important; }
 
-  @media (max-width: 480px) {
-    .pj-card { padding: 24px 20px; gap: 18px; }
-    .pj-icon { width: 52px; height: 52px; font-size: 1.6rem; }
-    .pj-title { font-size: 1.05rem; }
+  @media (max-width: 900px) { .pj-term { display: none; } .pj-wrap { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 700px) {
+    .pj-wrap { gap: 26px; }
+    .pj-card { padding: 22px 18px; gap: 18px; }
+    .pj-icon { width: 56px; height: 56px; border-radius: 16px; font-size: 1.7rem; align-self: flex-start; margin-top: 4px; }
+    .pj-title { font-size: 1.12rem; }
     .pj-arrow { display: none; }
     .pj-feature { flex-direction: column; align-items: flex-start; }
-    .pj-feature .pj-icon { width: 72px; height: 72px; }
-    .pj-feature .pj-title { font-size: 1.35rem; }
+    .pj-feature .pj-icon { width: 76px; height: 76px; }
+    .pj-feature .pj-title { font-size: 1.4rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pj-wrap *, .pj-wrap *::before, .pj-wrap *::after { animation: none !important; }
+    .pj-card, .pj-icon, .pj-body, .pj-arrow, .pj-term { transition: none; }
   }
 </style>
 
 <div class="pj-wrap">
 
-  <a class="pj-card" href="https://elitrobban.se/bilradgivning/">
-    <div class="pj-icon">🚗</div>
+  <a class="pj-card pj-violett" href="https://elitrobban.se/bilradgivning/">
+    <div class="pj-icon"><span>&#128663;</span></div>
     <div class="pj-body">
       <div class="pj-label">Mitt projekt</div>
-      <div class="pj-title">AI Bilrådgivning</div>
-      <div class="pj-desc">Hitta rätt bil med AI — ange budget och behov och få tre skräddarsydda rekommendationer.</div>
+      <div class="pj-title">AI Bilr&#229;dgivning</div>
+      <div class="pj-desc">Hitta r&#228;tt bil med AI &#8212; ange budget och behov och f&#229; tre skr&#228;ddarsydda rekommendationer.</div>
+      <div class="pj-tek"><span class="pj-m pj-java"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="anga" d="M9 7.5c-2-2 2-3 0-5.5M13.5 7.5c-2-2 2-3 0-5.5"></path><path class="fyll" d="M4 10h14v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"></path><path class="str" d="M18 11.5h1.5a2.5 2.5 0 0 1 0 5H18"></path></svg><b>Java 27</b></span><span class="pj-m pj-spring"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fyll" d="M21 3c.8 9-2.5 17-10.5 17C6 20 3 17 3 13c0-6.5 9-4.5 18-10z"></path><path class="str" d="M5 21c2-5 6-8 11-10"></path></svg><b>Spring Boot</b></span><span class="pj-m pj-pg"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fyll" d="M3.5 5.5v13c0 1.9 3.8 3.5 8.5 3.5s8.5-1.6 8.5-3.5v-13z"></path><ellipse class="ljus" cx="12" cy="5.5" rx="8.5" ry="3.5"></ellipse><path class="str" d="M3.5 10c0 1.9 3.8 3.5 8.5 3.5s8.5-1.6 8.5-3.5M3.5 14.3c0 1.9 3.8 3.5 8.5 3.5s8.5-1.6 8.5-3.5"></path></svg><b>PostgreSQL</b></span><span class="pj-m pj-groq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6L9.5 22l10-12.5h-6.5z"></path></svg><b>Groq AI</b></span><span class="pj-m pj-bot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4.5V17H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path><circle cx="7.5" cy="10.5" r="1.6"></circle><circle cx="12" cy="10.5" r="1.6"></circle><circle cx="16.5" cy="10.5" r="1.6"></circle></svg><b>Chatbot</b></span></div>
     </div>
-    <div class="pj-arrow">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:#fff"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
-    </div>
+    <div class="pj-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></div>
   </a>
 
-  <a class="pj-card" href="https://elitrobban.se/elbilsladdning/">
-    <div class="pj-icon">⚡</div>
+  <a class="pj-card pj-cyan" href="https://elitrobban.se/elbilsladdning/">
+    <div class="pj-icon"><span>&#9889;</span></div>
     <div class="pj-body">
       <div class="pj-label">Mitt projekt</div>
-      <div class="pj-title">EVLadd &amp; Köpråd för elbilar</div>
-      <div class="pj-desc">Hitta snabbaste och billigaste laddstationen för din elbil och få köpråd inför ditt nästa elbilsköp — specialiserat för elbilar.</div>
+      <div class="pj-title">EVLadd &amp; K&#246;pr&#229;d f&#246;r elbilar</div>
+      <div class="pj-desc">Hitta snabbaste och billigaste laddstationen f&#246;r din elbil och f&#229; k&#246;pr&#229;d inf&#246;r ditt n&#228;sta elbilsk&#246;p &#8212; specialiserat f&#246;r elbilar.</div>
+      <div class="pj-tek"><span class="pj-m pj-java"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="anga" d="M9 7.5c-2-2 2-3 0-5.5M13.5 7.5c-2-2 2-3 0-5.5"></path><path class="fyll" d="M4 10h14v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"></path><path class="str" d="M18 11.5h1.5a2.5 2.5 0 0 1 0 5H18"></path></svg><b>Java 27</b></span><span class="pj-m pj-spring"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fyll" d="M21 3c.8 9-2.5 17-10.5 17C6 20 3 17 3 13c0-6.5 9-4.5 18-10z"></path><path class="str" d="M5 21c2-5 6-8 11-10"></path></svg><b>Spring Boot</b></span><span class="pj-m pj-pg"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fyll" d="M3.5 5.5v13c0 1.9 3.8 3.5 8.5 3.5s8.5-1.6 8.5-3.5v-13z"></path><ellipse class="ljus" cx="12" cy="5.5" rx="8.5" ry="3.5"></ellipse><path class="str" d="M3.5 10c0 1.9 3.8 3.5 8.5 3.5s8.5-1.6 8.5-3.5M3.5 14.3c0 1.9 3.8 3.5 8.5 3.5s8.5-1.6 8.5-3.5"></path></svg><b>PostgreSQL</b></span><span class="pj-m pj-groq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6L9.5 22l10-12.5h-6.5z"></path></svg><b>Groq AI</b></span><span class="pj-m pj-bot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4.5V17H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path><circle cx="7.5" cy="10.5" r="1.6"></circle><circle cx="12" cy="10.5" r="1.6"></circle><circle cx="16.5" cy="10.5" r="1.6"></circle></svg><b>Chatbot</b></span></div>
     </div>
-    <div class="pj-arrow">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:#fff"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
-    </div>
+    <div class="pj-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></div>
   </a>
 
-  <a class="pj-card" href="https://elitrobban.se/branslekostnad-berakning/">
-    <div class="pj-icon">🚙</div>
+  <a class="pj-card pj-orange" href="https://elitrobban.se/branslekostnad-berakning/">
+    <div class="pj-icon"><span>&#128665;</span></div>
     <div class="pj-body">
       <div class="pj-label">Mitt projekt</div>
-      <div class="pj-title">Bränsle&shy;kostnads&shy;beräkning</div>
-      <div class="pj-desc">Räkna ut exakt vad din bilresa kostar i bränsle — med GPS, karta och fordonsval.</div>
+      <div class="pj-title">Br&#228;nslekostnads&shy;ber&#228;kning</div>
+      <div class="pj-desc">R&#228;kna ut exakt vad din bilresa kostar i br&#228;nsle &#8212; med GPS, karta och fordonsval.</div>
+      <div class="pj-tek"><span class="pj-m pj-js"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="fyll" x="2" y="2" width="20" height="20" rx="4"></rect><path class="str" d="M9.5 9v7c0 2-2.8 2-3.5.4M18 10.2c-1.2-1.7-4.2-1-3.8.8.4 1.9 4 1.2 4 3.5 0 2-3.2 2.3-4.5.4"></path></svg><b>JavaScript</b></span><span class="pj-m pj-node"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fyll" d="m12 1.8 9 5.1v10.2l-9 5.1-9-5.1V6.9z"></path><path class="str" d="M8.5 15.5v-7l7 7v-7"></path></svg><b>Node.js</b></span><span class="pj-m pj-karta"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fyll" d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"></path><circle class="hal" cx="12" cy="9" r="2.6"></circle></svg><b>Leaflet-karta</b></span></div>
     </div>
-    <div class="pj-arrow">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:#fff"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
-    </div>
+    <div class="pj-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></div>
   </a>
 
-  <a class="pj-card" href="https://elitrobban.se">
-    <div class="pj-icon">🌤️</div>
+  <a class="pj-card pj-himmel" href="https://elitrobban.se">
+    <div class="pj-icon"><span>&#127780;&#65039;</span></div>
     <div class="pj-body">
       <div class="pj-label">Mitt projekt</div>
-      <div class="pj-title">Väder&amp;Kläder</div>
-      <div class="pj-desc">Få smarta klädråd baserat på dagens väder — klä dig rätt varje dag.</div>
+      <div class="pj-title">V&#228;der&amp;Kl&#228;der</div>
+      <div class="pj-desc">F&#229; smarta kl&#228;dr&#229;d baserat p&#229; dagens v&#228;der &#8212; kl&#228; dig r&#228;tt varje dag.</div>
+      <div class="pj-tek"><span class="pj-m pj-java"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="anga" d="M9 7.5c-2-2 2-3 0-5.5M13.5 7.5c-2-2 2-3 0-5.5"></path><path class="fyll" d="M4 10h14v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"></path><path class="str" d="M18 11.5h1.5a2.5 2.5 0 0 1 0 5H18"></path></svg><b>Java 27</b></span><span class="pj-m pj-spring"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fyll" d="M21 3c.8 9-2.5 17-10.5 17C6 20 3 17 3 13c0-6.5 9-4.5 18-10z"></path><path class="str" d="M5 21c2-5 6-8 11-10"></path></svg><b>Spring Boot</b></span><span class="pj-m pj-groq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6L9.5 22l10-12.5h-6.5z"></path></svg><b>Groq AI</b></span><span class="pj-m pj-meteo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="sol" cx="8.5" cy="8.5" r="4.5"></circle><path class="fyll" d="M8 20a4.5 4.5 0 1 1 1-8.9 5.5 5.5 0 0 1 10.5 2A3.5 3.5 0 0 1 18.5 20z"></path></svg><b>Open-Meteo</b></span></div>
     </div>
-    <div class="pj-arrow">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:#fff"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
-    </div>
+    <div class="pj-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></div>
   </a>
 
-  <a class="pj-card" href="https://elitrobban.se/minipristaget/">
-    <div class="pj-icon">🚄</div>
+  <a class="pj-card pj-rosa" href="https://elitrobban.se/minipristaget/">
+    <div class="pj-icon"><span>&#128644;</span></div>
     <div class="pj-body">
       <div class="pj-label">Mitt projekt</div>
-      <div class="pj-title">MiniPrisTåget</div>
-      <div class="pj-desc">Sök din tågresa till bästa pris. Restresor med avgångstider, priser och tågmodeller.</div>
+      <div class="pj-title">MiniPrisT&#229;get</div>
+      <div class="pj-desc">S&#246;k din t&#229;gresa till b&#228;sta pris. Restresor med avg&#229;ngstider, priser och t&#229;gmodeller.</div>
+      <div class="pj-tek"><span class="pj-m pj-java"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="anga" d="M9 7.5c-2-2 2-3 0-5.5M13.5 7.5c-2-2 2-3 0-5.5"></path><path class="fyll" d="M4 10h14v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"></path><path class="str" d="M18 11.5h1.5a2.5 2.5 0 0 1 0 5H18"></path></svg><b>Java 27</b></span><span class="pj-m pj-spring"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fyll" d="M21 3c.8 9-2.5 17-10.5 17C6 20 3 17 3 13c0-6.5 9-4.5 18-10z"></path><path class="str" d="M5 21c2-5 6-8 11-10"></path></svg><b>Spring Boot</b></span><span class="pj-m pj-groq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6L9.5 22l10-12.5h-6.5z"></path></svg><b>Groq AI</b></span><span class="pj-m pj-bot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4.5V17H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path><circle cx="7.5" cy="10.5" r="1.6"></circle><circle cx="12" cy="10.5" r="1.6"></circle><circle cx="16.5" cy="10.5" r="1.6"></circle></svg><b>Chatbot</b></span><span class="pj-m pj-trafik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="fyll" x="5" y="2" width="14" height="16" rx="4"></rect><path class="str" d="M8 6h8v4.5H8zM8 22l2-4M16 22l-2-4"></path><circle class="hal" cx="8.8" cy="14.3" r="1.2"></circle><circle class="hal" cx="15.2" cy="14.3" r="1.2"></circle></svg><b>Trafikverkets API</b></span></div>
     </div>
-    <div class="pj-arrow">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:#fff"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
-    </div>
+    <div class="pj-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></div>
   </a>
 
-  <a class="pj-card" href="https://elitrobban.se/biluthyrning/">
-    <div class="pj-icon">🔑</div>
+  <a class="pj-card pj-gul" href="https://elitrobban.se/biluthyrning/">
+    <div class="pj-icon"><span>&#128273;</span></div>
     <div class="pj-body">
       <div class="pj-label">Mitt projekt</div>
       <div class="pj-title">Biluthyrning</div>
-      <div class="pj-desc">Hyr bil enkelt och smidigt — välj fordon, datum och hämtplats med ett par klick.</div>
+      <div class="pj-desc">Hyr bil enkelt och smidigt &#8212; v&#228;lj fordon, datum och h&#228;mtplats med ett par klick.</div>
+      <div class="pj-tek"><span class="pj-m pj-java"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="anga" d="M9 7.5c-2-2 2-3 0-5.5M13.5 7.5c-2-2 2-3 0-5.5"></path><path class="fyll" d="M4 10h14v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"></path><path class="str" d="M18 11.5h1.5a2.5 2.5 0 0 1 0 5H18"></path></svg><b>Java 27</b></span><span class="pj-m pj-spring"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fyll" d="M21 3c.8 9-2.5 17-10.5 17C6 20 3 17 3 13c0-6.5 9-4.5 18-10z"></path><path class="str" d="M5 21c2-5 6-8 11-10"></path></svg><b>Spring Boot</b></span><span class="pj-m pj-pg"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fyll" d="M3.5 5.5v13c0 1.9 3.8 3.5 8.5 3.5s8.5-1.6 8.5-3.5v-13z"></path><ellipse class="ljus" cx="12" cy="5.5" rx="8.5" ry="3.5"></ellipse><path class="str" d="M3.5 10c0 1.9 3.8 3.5 8.5 3.5s8.5-1.6 8.5-3.5M3.5 14.3c0 1.9 3.8 3.5 8.5 3.5s8.5-1.6 8.5-3.5"></path></svg><b>PostgreSQL</b></span><span class="pj-m pj-fx"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="fyll" x="2" y="3.5" width="20" height="17" rx="3"></rect><path class="str" d="M2 8.5h20"></path><path class="str" d="m7 12 3 2.5-3 2.5M12.5 17H17"></path></svg><b>JavaFX</b></span></div>
     </div>
-    <div class="pj-arrow">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:#fff"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
-    </div>
+    <div class="pj-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></div>
   </a>
 
-  <a class="pj-card" href="https://elitrobban.se/bankomat-2-0/">
-    <div class="pj-icon">🏦</div>
+  <a class="pj-card pj-smaragd" href="https://elitrobban.se/bankomat-2-0/">
+    <div class="pj-icon"><span>&#127974;</span></div>
     <div class="pj-body">
       <div class="pj-label">Mitt projekt</div>
       <div class="pj-title">Bankomat 2.0</div>
-      <div class="pj-desc">Hantera konton och transaktioner i ett modernt bankomatsystem — byggt med Java och Spring Boot.</div>
+      <div class="pj-desc">Hantera konton och transaktioner i ett modernt bankomatsystem &#8212; byggt med Java och Spring Boot.</div>
+      <div class="pj-tek"><span class="pj-m pj-java"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="anga" d="M9 7.5c-2-2 2-3 0-5.5M13.5 7.5c-2-2 2-3 0-5.5"></path><path class="fyll" d="M4 10h14v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"></path><path class="str" d="M18 11.5h1.5a2.5 2.5 0 0 1 0 5H18"></path></svg><b>Java 27</b></span><span class="pj-m pj-spring"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fyll" d="M21 3c.8 9-2.5 17-10.5 17C6 20 3 17 3 13c0-6.5 9-4.5 18-10z"></path><path class="str" d="M5 21c2-5 6-8 11-10"></path></svg><b>Spring Boot</b></span><span class="pj-m pj-pg"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fyll" d="M3.5 5.5v13c0 1.9 3.8 3.5 8.5 3.5s8.5-1.6 8.5-3.5v-13z"></path><ellipse class="ljus" cx="12" cy="5.5" rx="8.5" ry="3.5"></ellipse><path class="str" d="M3.5 10c0 1.9 3.8 3.5 8.5 3.5s8.5-1.6 8.5-3.5M3.5 14.3c0 1.9 3.8 3.5 8.5 3.5s8.5-1.6 8.5-3.5"></path></svg><b>PostgreSQL</b></span><span class="pj-m pj-swing"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="fyll" x="2" y="3.5" width="20" height="17" rx="3"></rect><path class="str" d="M2 8.5h20"></path><path class="str" d="M6 12.5h5v4.5H6zM14 13h4M14 16.5h4"></path></svg><b>Swing</b></span></div>
     </div>
-    <div class="pj-arrow">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:#fff"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
-    </div>
+    <div class="pj-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></div>
   </a>
 
-  <a class="pj-card" href="https://elitrobban.se/bibliotekshanteraren-och-budgethanteraren/">
-    <div class="pj-icon">📚</div>
+  <a class="pj-card pj-indigo" href="https://elitrobban.se/bibliotekshanteraren-och-budgethanteraren/">
+    <div class="pj-icon"><span>&#128218;</span></div>
     <div class="pj-body">
       <div class="pj-label">Mitt projekt</div>
       <div class="pj-title">Bibliotek &amp; Budget</div>
-      <div class="pj-desc">Två Java-konsolprogram från kursen — låna böcker eller håll koll på budgeten, direkt i webbläsaren.</div>
+      <div class="pj-desc">Tv&#229; Java-konsolprogram fr&#229;n kursen &#8212; l&#229;na b&#246;cker eller h&#229;ll koll p&#229; budgeten, direkt i webbl&#228;saren.</div>
+      <div class="pj-tek"><span class="pj-m pj-java"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="anga" d="M9 7.5c-2-2 2-3 0-5.5M13.5 7.5c-2-2 2-3 0-5.5"></path><path class="fyll" d="M4 10h14v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"></path><path class="str" d="M18 11.5h1.5a2.5 2.5 0 0 1 0 5H18"></path></svg><b>Java 27</b></span><span class="pj-m pj-junit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="fyll" cx="12" cy="12" r="10"></circle><path class="str" d="m7.5 12.5 3 3 6-6.5"></path></svg><b>JUnit</b></span><span class="pj-m pj-cli"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="fyll" x="2" y="3.5" width="20" height="17" rx="3"></rect><path class="str" d="M2 8.5h20"></path><path class="str" d="m6 12 3 2.5L6 17M12 17h5"></path></svg><b>Konsol</b></span></div>
     </div>
-    <div class="pj-arrow">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:#fff"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
-    </div>
+    <div class="pj-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></div>
   </a>
 
-  <a class="pj-card pj-feature" href="https://elitrobban.se/fangdjupet-java-cli-spel/">
-    <div class="pj-icon">
-      <svg xmlns="http://www.w3.org/2000/svg" width="58" height="58" viewBox="4 4 56 56" aria-hidden="true">
+  <a class="pj-card pj-feature pj-fd" href="https://elitrobban.se/fangdjupet-java-cli-spel/">
+    <div class="pj-icon"><span><svg xmlns="http://www.w3.org/2000/svg" width="58" height="58" viewBox="4 4 56 56" aria-hidden="true">
         <defs>
           <linearGradient id="fd-sten" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#f6cd82"/>
@@ -430,69 +354,65 @@
         </g>
         <path d="M14 56V36a18 18 0 0 1 36 0v20" fill="none" stroke="url(#fd-sten)" stroke-width="5.2" stroke-linejoin="round"/>
         <path d="M9 56.5h46" stroke="url(#fd-sten)" stroke-width="4.2" stroke-linecap="round"/>
-      </svg>
-    </div>
+      </svg></span></div>
     <div class="pj-body">
-      <div class="pj-label">Mitt projekt <span class="pj-new">Spela i webbläsaren</span></div>
-      <div class="pj-title">Fångdjupet</div>
-      <div class="pj-desc">Textbaserat rollspel i Java – slåss dig igenom skolan rum för rum och besegra Lektor Martin. Det riktiga Java-spelet körs på servern, du spelar det i en terminal på sidan.</div>
-      <div class="pj-tags"><span>Java 27</span><span>Strategy</span><span>Factory</span><span>Observer</span><span>JUnit</span><span>Grupparbete</span></div>
+      <div class="pj-label">Mitt projekt <span class="pj-new">Spela i webbl&#228;saren</span></div>
+      <div class="pj-title">F&#229;ngdjupet</div>
+      <div class="pj-desc">Textbaserat rollspel i Java &#8211; sl&#229;ss dig igenom skolan rum f&#246;r rum och besegra Lektor Martin. Det riktiga Java-spelet k&#246;rs p&#229; servern, du spelar det i en terminal p&#229; sidan.</div>
+      <div class="pj-tek"><span class="pj-m pj-java"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="anga" d="M9 7.5c-2-2 2-3 0-5.5M13.5 7.5c-2-2 2-3 0-5.5"></path><path class="fyll" d="M4 10h14v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"></path><path class="str" d="M18 11.5h1.5a2.5 2.5 0 0 1 0 5H18"></path></svg><b>Java 27</b></span><span class="pj-m pj-junit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="fyll" cx="12" cy="12" r="10"></circle><path class="str" d="m7.5 12.5 3 3 6-6.5"></path></svg><b>JUnit</b></span><span class="pj-m pj-cli"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="fyll" x="2" y="3.5" width="20" height="17" rx="3"></rect><path class="str" d="M2 8.5h20"></path><path class="str" d="m6 12 3 2.5L6 17M12 17h5"></path></svg><b>Konsol</b></span></div>
+      <div class="pj-tags"><span>Strategy</span><span>Factory</span><span>Observer</span><span>Grupparbete</span></div>
     </div>
-<div class="pj-term" aria-hidden="true">
-      <div class="bar"><i></i><i></i><i></i><b>fångdjupet</b></div>
+    <div class="pj-term" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i><b>f&#229;ngdjupet</b></div>
       <div class="in">
         <div class="map">
-          <span class="node at"><u>@</u>Skoldörren</span><span class="link on"></span>
+          <span class="node at"><u>@</u>Skold&#246;rren</span><span class="link on"></span>
           <span class="node new"><u>?</u>Kafferum</span><span class="link"></span>
           <span class="node lock"><u>#</u>Korridor</span><span class="link"></span>
           <span class="node lock"><u>#</u>Lektion</span>
         </div>
-        <div class="head">── Skoldörren ──</div>
+        <div class="head">&#9472;&#9472; Skold&#246;rren &#9472;&#9472;</div>
         <div class="menu">
-          <div class="opt hl"><span>⚔️</span><span class="k">1</span><span>Strid <span class="x">(Entrédörren väntar!)</span></span></div>
-          <div class="opt"><span>🚪</span><span class="k">2</span><span>Gå till ett annat rum</span></div>
-          <div class="opt"><span>🎒</span><span class="k">3</span><span>Visa utrustning</span></div>
-          <div class="opt"><span>💾</span><span class="k">4</span><span>Spara äventyret</span></div>
-          <div class="opt"><span>🔍</span><span class="k">5</span><span>Leta i rummet</span></div>
+          <div class="opt hl"><span>&#9876;&#65039;</span><span class="k">1</span><span>Strid <span class="x">(Entr&#233;d&#246;rren v&#228;ntar!)</span></span></div>
+          <div class="opt"><span>&#128682;</span><span class="k">2</span><span>G&#229; till ett annat rum</span></div>
+          <div class="opt"><span>&#127890;</span><span class="k">3</span><span>Visa utrustning</span></div>
+          <div class="opt"><span>&#128190;</span><span class="k">4</span><span>Spara &#228;ventyret</span></div>
+          <div class="opt"><span>&#128269;</span><span class="k">5</span><span>Leta i rummet</span></div>
         </div>
-        <div class="ask">➤ Välj ett alternativ:<span class="c"></span></div>
+        <div class="ask">&#10148; V&#228;lj ett alternativ:<span class="c"></span></div>
       </div>
     </div>
-    <div class="pj-arrow">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:#fff"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
-    </div>
+    <div class="pj-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></div>
   </a>
 
   <a class="pj-card pj-feature pj-db" href="https://elitrobban.se/databasprojekt/">
-    <div class="pj-icon">🐳</div>
+    <div class="pj-icon"><span>&#128051;</span></div>
     <div class="pj-body">
       <div class="pj-label">Mitt projekt <span class="pj-new">Live i Docker</span></div>
       <div class="pj-title">Databaser</div>
-      <div class="pj-desc">Bilverkstad och veterinärklinik mot en riktig MySQL-databas i Docker. Boka tider, kör SQL-frågorna och se databasen stoppa det som bryter mot reglerna.</div>
-      <div class="pj-tags"><span>MySQL</span><span>Docker</span><span>Spring Boot</span><span>JPA</span><span>JOIN · GROUP BY</span><span>Transaktioner</span></div>
+      <div class="pj-desc">Bilverkstad och veterin&#228;rklinik mot en riktig MySQL-databas i Docker. Boka tider, k&#246;r SQL-fr&#229;gorna och se databasen stoppa det som bryter mot reglerna.</div>
+      <div class="pj-tek"><span class="pj-m pj-dock"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="l" d="M4 8.2h3v3H4zM7.7 8.2h3v3h-3zM11.4 8.2h3v3h-3zM7.7 4.5h3v3h-3zM11.4 4.5h3v3h-3zM11.4.8h3v3h-3z"></path><path class="v" d="M1.5 12.2h15.2c1.5 0 2.3-.9 2.2-2.6 0-.9.5-1.7 1.1-2.2.8.6 1.2 1.5 1.1 2.4.8-.1 1.6.1 2.2.6-.6 1.3-1.8 2-3.4 2-1.6 5-5.2 8.1-10.6 8.1-5.2 0-7.7-3.4-7.8-8.3z"></path></svg><b>Docker</b></span></div>
+      <div class="pj-tags"><span>MySQL</span><span>Spring Boot</span><span>JPA</span><span>JOIN &#183; GROUP BY</span><span>Transaktioner</span></div>
     </div>
-<div class="pj-term pj-sql" aria-hidden="true">
-      <div class="bar"><i></i><i></i><i></i><b>mysql · bilverkstad</b></div>
+    <div class="pj-term pj-sql" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i><b>mysql &#183; bilverkstad</b></div>
       <div class="in"><span class="p">mysql&gt;</span> <span class="kw">SELECT</span> v.namn, <span class="kw">COUNT</span>(*) <span class="kw">AS</span> bokade
     <span class="p">-&gt;</span> <span class="kw">FROM</span> verkstadstid v
     <span class="p">-&gt;</span> <span class="kw">JOIN</span> bokning b <span class="kw">ON</span> b.tid_id = v.tid_id
     <span class="p">-&gt;</span> <span class="kw">GROUP BY</span> v.tid_id <span class="kw">ORDER BY</span> bokade <span class="kw">DESC</span>;
-<span class="t">+---------------+--------+
+<span class="t">+&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;+&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;+
 | namn          | bokade |
-+---------------+--------+</span>
-<span class="t">|</span> <span class="v">Däckbyte</span>      <span class="t">|</span>      <span class="n">3</span> <span class="t">|</span>
++&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;+&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;+</span>
+<span class="t">|</span> <span class="v">D&#228;ckbyte</span>      <span class="t">|</span>      <span class="n">3</span> <span class="t">|</span>
 <span class="t">|</span> <span class="v">Oljebyte</span>      <span class="t">|</span>      <span class="n">1</span> <span class="t">|</span>
 <span class="t">|</span> <span class="v">Basservice</span>    <span class="t">|</span>      <span class="n">1</span> <span class="t">|</span>
-<span class="t">+---------------+--------+</span><span class="c"></span></div>
+<span class="t">+&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;+&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;+</span><span class="c"></span></div>
     </div>
-    <div class="pj-arrow">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:#fff"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
-    </div>
+    <div class="pj-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></div>
   </a>
 
   <a class="pj-card pj-feature pj-doc" href="https://elitrobban.se/dokumentlasaren/">
-    <div class="pj-icon">
-      <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">
+    <div class="pj-icon"><span><svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">
         <defs>
           <linearGradient id="dl-glas" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="#a7f3d0"></stop>
@@ -504,19 +424,20 @@
         <path d="M19 26h16M19 33h11M19 40h7" stroke="#ffd9cc" stroke-width="2.6" stroke-linecap="round"></path>
         <circle cx="39" cy="40" r="9" fill="#0b1512" fill-opacity="0.65" stroke="url(#dl-glas)" stroke-width="4"></circle>
         <path d="M45.5 46.5l8 8" stroke="url(#dl-glas)" stroke-width="5" stroke-linecap="round"></path>
-      </svg>
-    </div>
+      </svg></span></div>
     <div class="pj-body">
-      <div class="pj-label">Mitt projekt <span class="pj-new pj-ai">Groq AI svarar</span></div>
-      <div class="pj-title">Dokumentläsaren</div>
-      <div class="pj-desc">Ställ en fråga, så skriver Groq AI ett utförligt svar med källor ur dokumenten. Under svaret syns sökningen på två sätt: på orden du skriver och på vad du menar.</div>
-      <div class="pj-tags"><span>Java 27</span><span>Spring Boot</span><span>MongoDB Atlas</span><span>Voyage AI</span><span>Groq AI</span><span>Redis</span><span>Vektorsökning</span></div>
+      <div class="pj-label">Mitt projekt <span class="pj-new">S&#246;ker p&#229; betydelse</span></div>
+      <div class="pj-title">Dokumentl&#228;saren</div>
+      <div class="pj-desc">Varje text blir 1 024 tal i en vektordatabas, s&#229; s&#246;kningen hittar det du menar &#228;ven n&#228;r orden &#228;r helt andra. Sedan skriver Groq AI ett svar med k&#228;llor ur dokumenten.</div>
+      <div class="pj-tek"><span class="pj-m pj-vek"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18 10 7l9 3-6 9zM10 7l3 12"></path><circle cx="5" cy="18" r="2.4"></circle><circle cx="10" cy="7" r="2.8"></circle><circle cx="19" cy="10" r="2.4"></circle><circle cx="13" cy="19" r="2"></circle></svg><b>Vektordatabas</b></span><span class="pj-m pj-groq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6L9.5 22l10-12.5h-6.5z"></path></svg><b>Groq AI</b></span><span class="pj-m pj-dock"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="l" d="M4 8.2h3v3H4zM7.7 8.2h3v3h-3zM11.4 8.2h3v3h-3zM7.7 4.5h3v3h-3zM11.4 4.5h3v3h-3zM11.4.8h3v3h-3z"></path><path class="v" d="M1.5 12.2h15.2c1.5 0 2.3-.9 2.2-2.6 0-.9.5-1.7 1.1-2.2.8.6 1.2 1.5 1.1 2.4.8-.1 1.6.1 2.2.6-.6 1.3-1.8 2-3.4 2-1.6 5-5.2 8.1-10.6 8.1-5.2 0-7.7-3.4-7.8-8.3z"></path></svg><b>Docker</b></span></div>
+      <div class="pj-tags"><span>Java 27</span><span>Spring Boot</span><span>MongoDB Atlas</span><span>Voyage AI</span><span>Redis</span></div>
     </div>
-<div class="pj-term pj-find" aria-hidden="true">
-      <div class="bar"><i></i><i></i><i></i><b>dokumentläsaren · fråga</b></div>
+    <div class="pj-term pj-find" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i><b>dokumentl&#228;saren &#183; fr&#229;ga</b></div>
       <div class="in">
         <div class="q"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>vilken bil passar en stor familj<span class="c"></span></div>
-        <div class="ans"><div class="who">Groq AI svarar</div>Välj <b>Volvo V70</b>: en stor kombi med mycket bagageutrymme och bra dragvikt. <span class="src">1</span></div>
+        <div class="ans"><div class="who">Groq AI svarar</div>V&#228;lj <b>Volvo V70</b>: en stor kombi med mycket bagageutrymme och bra dragvikt. <span class="src">1</span></div>
+        <div class="rymd"><svg viewBox="0 0 334 68"><g class="st"><circle cx="6" cy="58" r="1.0"></circle><circle cx="74" cy="47" r="1.3"></circle><circle cx="112" cy="48" r="1.5"></circle><circle cx="181" cy="44" r="1.4"></circle><circle cx="269" cy="20" r="1.1"></circle><circle cx="234" cy="45" r="0.8"></circle><circle cx="226" cy="32" r="1.7"></circle><circle cx="266" cy="13" r="1.3"></circle><circle cx="303" cy="45" r="1.4"></circle><circle cx="192" cy="57" r="1.7"></circle><circle cx="126" cy="25" r="1.6"></circle><circle cx="113" cy="15" r="1.0"></circle><circle cx="144" cy="23" r="1.7"></circle><circle cx="185" cy="47" r="1.7"></circle><circle cx="25" cy="21" r="1.3"></circle><circle cx="170" cy="30" r="0.9"></circle><circle cx="299" cy="9" r="1.1"></circle><circle cx="117" cy="43" r="1.7"></circle><circle cx="172" cy="15" r="1.1"></circle><circle cx="97" cy="26" r="1.2"></circle><circle cx="113" cy="36" r="1.4"></circle><circle cx="81" cy="57" r="1.2"></circle><circle cx="284" cy="42" r="1.4"></circle><circle cx="172" cy="34" r="1.5"></circle><circle cx="309" cy="28" r="1.5"></circle><circle cx="87" cy="39" r="1.1"></circle><circle cx="112" cy="28" r="1.6"></circle><circle cx="289" cy="12" r="1.6"></circle><circle cx="31" cy="29" r="0.9"></circle><circle cx="31" cy="62" r="0.9"></circle><circle cx="210" cy="14" r="1.2"></circle><circle cx="197" cy="14" r="1.7"></circle><circle cx="291" cy="56" r="1.7"></circle><circle cx="298" cy="49" r="1.0"></circle></g><path class="nara" d="M118 40 176 22M118 40 196 52"></path><circle class="puls" cx="118" cy="40" r="5"></circle><circle class="fr" cx="118" cy="40" r="4.5"></circle><circle class="tr" cx="176" cy="22" r="4"></circle><circle class="tr" cx="196" cy="52" r="3.4"></circle><text x="108" y="43" text-anchor="end">din fr&#229;ga</text><text x="185" y="25">volvo-v70.md</text><text x="204" y="55">kia-niro.md</text></svg></div>
         <div class="cols">
           <div class="ord">
             <div class="h">Samma ord</div>
@@ -529,12 +450,60 @@
             <div class="hit"><span class="f">kia-niro.md</span><span class="s">0,714</span><span class="m"><i style="width:71%"></i></span></div>
           </div>
         </div>
-        <div class="cache">⚡ Från cache · 4:46 kvar</div>
+        <div class="cache">&#9889; Fr&#229;n cache &#183; 4:46 kvar</div>
       </div>
     </div>
-    <div class="pj-arrow">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:#fff"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
-    </div>
+    <div class="pj-arrow"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></div>
   </a>
 
 </div>
+
+<script>
+/* Korten lutar efter pekaren, reser sig när man rullar fram till dem och vilar när de inte syns.
+   Inga och-tecken eller mindre-än i skriptet: WordPress kan skriva om dem. */
+(function () {
+  var wrap = document.querySelector('.pj-wrap');
+  if (!wrap || wrap.dataset.klar) return;
+  wrap.dataset.klar = '1';
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var kort = Array.prototype.slice.call(wrap.querySelectorAll('.pj-card'));
+  if (window.matchMedia('(hover: hover)').matches) kort.forEach(function (k) {
+    var ram = 0, x = 0, y = 0;
+    k.addEventListener('pointerenter', function () { setTimeout(function () { k.classList.add('pj-foljer'); }, 160); });
+    k.addEventListener('pointermove', function (e) {
+      x = e.clientX; y = e.clientY;
+      if (ram) return;
+      ram = requestAnimationFrame(function () {
+        ram = 0;
+        var r = k.getBoundingClientRect(), px = Math.min(1, Math.max(0, (x - r.left) / r.width)), py = Math.min(1, Math.max(0, (y - r.top) / r.height));
+        var styrka = k.classList.contains('pj-feature') ? 5 : 10;
+        k.style.setProperty('--ry', ((px - 0.5) * styrka).toFixed(2) + 'deg');
+        k.style.setProperty('--rx', ((0.5 - py) * styrka).toFixed(2) + 'deg');
+        k.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+        k.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+      });
+    });
+    k.addEventListener('pointerleave', function () {
+      cancelAnimationFrame(ram); ram = 0;
+      setTimeout(function () { k.classList.remove('pj-foljer'); }, 170);
+      ['--rx', '--ry', '--mx', '--my'].forEach(function (v) { k.style.removeProperty(v); });
+    });
+  });
+  if (!('IntersectionObserver' in window)) return;
+  kort.forEach(function (k) { k.classList.add('pj-ligger'); });
+  var res = new IntersectionObserver(function (poster) {
+    var n = 0;
+    poster.forEach(function (p) {
+      if (!p.isIntersecting) return;
+      res.unobserve(p.target);
+      setTimeout(function () {
+        p.target.classList.add('pj-reser');
+        p.target.classList.remove('pj-ligger');
+        setTimeout(function () { p.target.classList.remove('pj-reser'); }, 950);
+      }, 90 * n++);
+    });
+  }, { threshold: 0.08 });
+  kort.forEach(function (k) { res.observe(k); });
+  new IntersectionObserver(function (p) { wrap.classList.toggle('pj-vila', !p[p.length - 1].isIntersecting); }).observe(wrap);
+})();
+</script>
