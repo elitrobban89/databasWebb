@@ -93,7 +93,7 @@ wordpress/databaser-sida.html Anpassad HTML-block för elitrobban.se/databasproj
 wordpress/projektkort.html    Anpassad HTML-block med projektkorten i sidfoten på elitrobban.se
 ```
 
-**Projektkorten i 3D** (2026-12-20, `wordpress/projektkort.html`): korten är tjocka plattor som lutar efter muspekaren, och märkena visar den viktigaste tekniken i varje projekt, läst ur projektens egen kod. Docker står bara på Databaser och Dokumentläsaren. Utan skript ligger korten plana. Filen klistras in i WordPress för hand.
+**Projektkorten i 3D** (2026-12-20, `wordpress/projektkort.html`): korten är tjocka plattor som lutar efter muspekaren, och märkena visar den viktigaste tekniken i varje projekt, läst ur projektens egen kod. Docker står bara på Databaser och Dokumentläsaren. AI Bilrådgivning, EVLadd och Bränslekostnad visar sedan 2026-12-22 även vektorsök, chatbot och en rad mindre taggar; vektordatabasen bor i CarAdvice och de andra två söker i den. Utan skript ligger korten plana. Filen klistras in i WordPress för hand.
 
 ## Ursprung
 
